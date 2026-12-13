@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">AgaBridge Eklenti</string>
+    <string name="accessibility_touch_desc">Bilgisayardan telefon ekranına dokunma, kaydırma ve gezinme komutları gönderebilmek için gereklidir.</string>
+</resources>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="com.example.agabridge.permission.PLUGIN_BRIDGE"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="com.example.agabridge.permission.PLUGIN_BRIDGE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <queries>
+        <package android:name="com.example.agabridge" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_plugin_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_plugin_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AgaBridgePlugin">
+
+        <activity
+            android:name=".PluginMainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.example.agabridge.plugin.ACTION_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".PluginBridgeService"
+            android:exported="true"
+            android:permission="com.example.agabridge.permission.PLUGIN_BRIDGE">
+            <intent-filter>
+                <action android:name="com.example.agabridge.plugin.ACTION_BIND_BRIDGE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".PluginAccessibilityService"
+            android:exported="true"
+            android:label="AgaBridge Uzaktan Dokunma"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_touch_config" />
+        </service>
+
+        <service
+            android:name=".PluginNotificationListener"
+            android:exported="true"
+            android:label="AgaBridge Bildirim ve Medya Eklentisi"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>
