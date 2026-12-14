@@ -3,10 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <permission
-        android:name="com.example.agabridge.permission.PLUGIN_BRIDGE"
+        android:name="com.agamen.agabridge.permission.PLUGIN_BRIDGE"
         android:protectionLevel="signature" />
 
-    <uses-permission android:name="com.example.agabridge.permission.PLUGIN_BRIDGE" />
+    <uses-permission android:name="com.agamen.agabridge.permission.PLUGIN_BRIDGE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -42,11 +42,11 @@
         android:required="false" />
 
     <queries>
-        <package android:name="com.example.agabridge.plugin" />
+        <package android:name="com.agamen.agabridge.plugin" />
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"

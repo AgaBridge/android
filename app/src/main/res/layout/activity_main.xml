@@ -1346,13 +1346,13 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <com.example.agabridge.ui.RemoteKeyboardInput
+                <com.agamen.agabridge.ui.RemoteKeyboardInput
                     android:id="@+id/remoteKeyboardInput"
                     android:layout_width="1dp"
                     android:layout_height="1dp"
                     android:alpha="0" />
 
-                <com.example.agabridge.ui.TouchpadView
+                <com.agamen.agabridge.ui.TouchpadView
                     android:id="@+id/touchpadView"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
@@ -1400,7 +1400,7 @@
                 android:background="@color/bg_shell"
                 android:visibility="gone">
 
-                <com.example.agabridge.ui.GamepadView
+                <com.agamen.agabridge.ui.GamepadView
                     android:id="@+id/gamepadView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />

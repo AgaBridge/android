@@ -11,7 +11,7 @@
         android:layout_height="match_parent"
         app:zxing_use_texture_view="true" />
 
-    <com.example.agabridge.ui.QrOverlayView
+    <com.agamen.agabridge.ui.QrOverlayView
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 

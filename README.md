@@ -3,6 +3,7 @@
 [![Android](https://img.shields.io/badge/Android-API%2024--36-3DDC84.svg)](https://developer.android.com/)
 [![Java](https://img.shields.io/badge/Java-11-orange.svg)](https://openjdk.org/)
 [![Encryption](https://img.shields.io/badge/Şifreleme-ECDH%20%2B%20AES--256--GCM-green.svg)](#güvenlik-ve-haberleşme-protokolü)
+[![License: GPL v3](https://img.shields.io/badge/Lisans-GPL--3.0-blue.svg)](LICENSE)
 [![Desktop Repo](https://img.shields.io/badge/Desktop-AgaBridge%2Fdesktop-blue.svg)](https://github.com/AgaBridge/desktop)
 
 **AgaBridge**, Android telefonlar ile Linux ve Windows bilgisayarlar arasında bulut sunucu kullanmadan doğrudan yerel ağ (Wi-Fi/LAN) veya Bluetooth üzerinden çalışan açık kaynaklı cihaz köprüsüdür.
@@ -22,6 +23,7 @@ Masaüstü sunucu ve istemci uygulaması [AgaBridge/desktop](https://github.com/
 - [Güvenlik ve Haberleşme Protokolü](#güvenlik-ve-haberleşme-protokolü)
 - [Gereksinimler ve Derleme](#gereksinimler-ve-derleme)
 - [Proje Yapısı](#proje-yapısı)
+- [Lisans](#lisans)
 - [Geliştirme Süreci ve Yapay Zeka Desteği](#geliştirme-süreci-ve-yapay-zeka-desteği)
 
 ---
@@ -74,8 +76,8 @@ Masaüstü sunucu ve istemci uygulaması [AgaBridge/desktop](https://github.com/
 
 Android'de Erişilebilirlik Servisi (`AccessibilityService`) ve Bildirim Dinleyici (`NotificationListenerService`) gibi yüksek hassasiyetli izinler, tüm kullanıcılar için zorunlu değildir. Bu nedenle proje iki ayrı APK olarak yapılandırılmıştır:
 
-- **Ana Uygulama (`com.example.agabridge`):** Günlük bağlantı, pano, dosya aktarımı, uzak fare/klavye, oyun kolu ve ekran yansıtma için tek başına çalışır; erişilebilirlik veya bildirim okuma izni istemez.
-- **AgaBridge Plugin (`com.example.agabridge.plugin`):** Sadece aşağıdaki gelişmiş özellikleri kullanmak isteyenler tarafından ek olarak kurulur ve ana uygulamayla Android `Messenger` IPC (`PluginBridgeClient` ↔ `PluginBridgeService`) üzerinden haberleşir:
+- **Ana Uygulama (`com.agamen.agabridge`):** Günlük bağlantı, pano, dosya aktarımı, uzak fare/klavye, oyun kolu ve ekran yansıtma için tek başına çalışır; erişilebilirlik veya bildirim okuma izni istemez.
+- **AgaBridge Plugin (`com.agamen.agabridge.plugin`):** Sadece aşağıdaki gelişmiş özellikleri kullanmak isteyenler tarafından ek olarak kurulur ve ana uygulamayla Android `Messenger` IPC (`PluginBridgeClient` ↔ `PluginBridgeService`) üzerinden haberleşir:
   - **Uzaktan Ekran Dokunma Kontrolü (`PluginAccessibilityService`):** Masaüstüne yansıtılan telefon ekranını fare ve klavye ile kontrol edebilme.
   - **Telefon Bildirim ve Arama Aktarımı (`PluginNotificationListener`):** Telefon bildirimlerini, gelen/cevapsız aramaları ve telefon medya durumunu masaüstüne iletebilme.
 
@@ -126,9 +128,9 @@ Release derlemeleri `keystore.properties` dosyası veya `AGABRIDGE_STORE_FILE`, 
 
 ```text
 .
-├── app/                                # Ana Android uygulaması (com.example.agabridge)
+├── app/                                # Ana Android uygulaması (com.agamen.agabridge)
 │   ├── build.gradle.kts
-│   └── src/main/java/com/example/agabridge/
+│   └── src/main/java/com/agamen/agabridge/
 │       ├── MainActivity.java           # Ana arayüz, Bento kartları ve DrawerLayout gezinme
 │       ├── QrScanActivity.java         # Özel dikey QR kod tarayıcı
 │       ├── ClipboardTrampolineActivity.java
@@ -137,9 +139,9 @@ Release derlemeleri `keystore.properties` dosyası veya `AGABRIDGE_STORE_FILE`, 
 │       ├── protocol/                   # SyncMessage, PairingPayload, SessionCrypto
 │       ├── service/                    # BridgeService, ScreenMirrorService, GamepadProfileStore, PluginBridgeClient
 │       └── ui/                         # TouchpadView, RemoteKeyboardInput, GamepadView, QrOverlayView, DarkDialogs
-├── plugin/                             # İsteğe bağlı eklenti uygulaması (com.example.agabridge.plugin)
+├── plugin/                             # İsteğe bağlı eklenti uygulaması (com.agamen.agabridge.plugin)
 │   ├── build.gradle.kts
-│   └── src/main/java/com/example/agabridge/plugin/
+│   └── src/main/java/com/agamen/agabridge/plugin/
 │       ├── PluginMainActivity.java     # Eklenti izin ve durum ekranı
 │       ├── PluginBridgeService.java    # Ana uygulama ile Messenger IPC servisi
 │       ├── PluginAccessibilityService.java
@@ -147,6 +149,12 @@ Release derlemeleri `keystore.properties` dosyası veya `AGABRIDGE_STORE_FILE`, 
 │       └── PluginContract.java
 └── settings.gradle.kts
 ```
+
+---
+
+## Lisans
+
+Bu proje **GNU General Public License v3.0 (GPL-3.0)** ile lisanslanmıştır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakabilirsiniz.
 
 ---
 

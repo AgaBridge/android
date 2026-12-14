@@ -18,13 +18,13 @@ val releaseStorePass = System.getenv("AGABRIDGE_STORE_PASSWORD") ?: keystoreProp
 val releaseKeyAlias = System.getenv("AGABRIDGE_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
 val releaseKeyPass = System.getenv("AGABRIDGE_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
 val hasReleaseKeystore = !releaseStorePath.isNullOrBlank()
-    && file(releaseStorePath).isFile
+    && rootProject.file(releaseStorePath).isFile
     && !releaseStorePass.isNullOrBlank()
     && !releaseKeyAlias.isNullOrBlank()
     && !releaseKeyPass.isNullOrBlank()
 
 android {
-    namespace = "com.example.agabridge"
+    namespace = "com.agamen.agabridge"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -32,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.agabridge"
+        applicationId = "com.agamen.agabridge"
         minSdk = 24
         targetSdk = 36
         versionCode = 4
@@ -44,7 +44,7 @@ android {
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
-                storeFile = file(releaseStorePath!!)
+                storeFile = rootProject.file(releaseStorePath!!)
                 storePassword = releaseStorePass
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPass
