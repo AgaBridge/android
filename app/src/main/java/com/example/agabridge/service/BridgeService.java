@@ -737,11 +737,23 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
     @SuppressLint("MissingPermission")
     public void connectBluetooth(BluetoothDevice device, String pairingCode) {
-        connectBluetoothWithToken(device, pairingCode, "");
+        String cleanDigits = pairingCode == null ? "" : pairingCode.replaceAll("[^0-9]", "");
+        connectBluetoothWithToken(device, pairingCode, "", cleanDigits.length() < 6);
     }
 
     @SuppressLint("MissingPermission")
     public void connectBluetoothWithToken(BluetoothDevice device, String pairingCode, String explicitToken) {
+        String cleanDigits = pairingCode == null ? "" : pairingCode.replaceAll("[^0-9]", "");
+        connectBluetoothWithToken(device, pairingCode, explicitToken, cleanDigits.length() < 6);
+    }
+
+    @SuppressLint("MissingPermission")
+    public void connectBluetoothWithToken(
+            BluetoothDevice device,
+            String pairingCode,
+            String explicitToken,
+            boolean allowSavedTokenFallback
+    ) {
         if (device == null) {
             return;
         }
@@ -753,11 +765,20 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         userRequestedReconnect = false;
         attemptedDiscoveredFallback = false;
         attemptedCrossTransportFallback = false;
-        String savedToken = prefs.getString(KEY_TOKEN, "");
-        String tokenToUse = (explicitToken != null && !explicitToken.trim().isEmpty())
-                ? explicitToken.trim()
-                : savedToken;
         String cleanCode = pairingCode == null ? "" : pairingCode.trim();
+        String codeDigits = cleanCode.replaceAll("[^0-9]", "");
+        String savedToken = prefs.getString(KEY_TOKEN, "");
+        String tokenToUse;
+        if (explicitToken != null && !explicitToken.trim().isEmpty()) {
+            tokenToUse = explicitToken.trim();
+        } else if (codeDigits.length() >= 6) {
+            // Kullanici yeni 6 haneli kod girdiyse eski oturum tokeni yerine girilen kod dogrulanmali.
+            tokenToUse = "";
+        } else if (allowSavedTokenFallback) {
+            tokenToUse = savedToken;
+        } else {
+            tokenToUse = "";
+        }
         pendingTransport = "BT";
         pendingBtAddress = device.getAddress() != null ? device.getAddress() : "";
         String devName = "";
@@ -1406,7 +1427,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, REMOTE_NOTIFY_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
                 .setColor(0xFF3B82F6)
                 .setContentTitle(displayTitle)
                 .setContentText(body.isEmpty() ? displayTitle : body)
@@ -1531,7 +1552,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         String peer = connectedPeerName.isEmpty() ? "Masaüstü" : connectedPeerName;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, REMOTE_NOTIFY_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
                 .setColor(0xFF3B82F6)
                 .setContentTitle("Ekran Yansıtma İsteği")
                 .setContentText(peer + " ekranınızı görüntülemek istiyor. Onaylamak için dokunun.")
@@ -2020,7 +2041,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
                 .setColor(0xFF3B82F6)
                 .setContentTitle("AgaBridge")
                 .setContentText(contentText)

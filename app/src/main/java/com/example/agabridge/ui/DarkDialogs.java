@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -65,6 +66,10 @@ public final class DarkDialogs {
         void onSelected(BluetoothDevice device);
     }
 
+    public interface BluetoothConnectCallback {
+        void onConnect(BluetoothDevice device, String pairingCode, boolean useSavedToken);
+    }
+
     public interface BluetoothScanController {
         void startScan(BluetoothDeviceCallback onFound, Runnable onFinished);
 
@@ -107,6 +112,644 @@ public final class DarkDialogs {
             }
         });
         panel.dialog.show();
+    }
+
+    @SuppressLint("MissingPermission")
+    public static void showBluetoothConnectSheet(
+            Context ctx,
+            List<BluetoothDevice> pairedDevices,
+            String preselectAddress,
+            String savedSessionAddress,
+            boolean hasSavedSession,
+            String initialCode,
+            String noticeBanner,
+            boolean forceFreshCode,
+            BluetoothConnectCallback callback,
+            Runnable onOpenBluetoothSettings,
+            BluetoothScanController scanController
+    ) {
+        Panel panel = createPanel(
+                ctx,
+                "Bluetooth ile Bağlan",
+                "Bilgisayarını seç, masaüstündeki 6 haneli eşleştirme kodunu gir ve bağlan.",
+                440
+        );
+
+        if (noticeBanner != null && !noticeBanner.trim().isEmpty()) {
+            TextView tvNotice = new TextView(ctx);
+            tvNotice.setText(noticeBanner.trim());
+            tvNotice.setTextColor(0xFFFCA5A5);
+            tvNotice.setTextSize(12f);
+            tvNotice.setBackground(makeBox(ctx, 0x26EF4444, 0x88EF4444, 11));
+            tvNotice.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            nlp.bottomMargin = dp(ctx, 12);
+            tvNotice.setLayoutParams(nlp);
+            panel.body.addView(tvNotice);
+        }
+
+        // 1. Bolum Basligi + Hizli Aksiyonlar (Tara / BT Ayarlari)
+        LinearLayout sec1Header = new LinearLayout(ctx);
+        sec1Header.setOrientation(LinearLayout.HORIZONTAL);
+        sec1Header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams s1Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        s1Lp.bottomMargin = dp(ctx, 8);
+        sec1Header.setLayoutParams(s1Lp);
+
+        TextView tvSec1 = new TextView(ctx);
+        tvSec1.setText("1. Bilgisayar Seç");
+        tvSec1.setTextColor(TEXT_PRIMARY);
+        tvSec1.setTextSize(12.5f);
+        tvSec1.setTypeface(null, Typeface.BOLD);
+        tvSec1.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        sec1Header.addView(tvSec1);
+
+        final TextView btnScanChip;
+        if (scanController != null) {
+            btnScanChip = createCompactChipButton(ctx, "Tara", 0x223B82F6, 0x883B82F6, TEXT_PRIMARY);
+            sec1Header.addView(btnScanChip);
+        } else {
+            btnScanChip = null;
+        }
+
+        TextView btnBtSettingsChip = createCompactChipButton(ctx, "BT Ayarları", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        LinearLayout.LayoutParams btsLp = (LinearLayout.LayoutParams) btnBtSettingsChip.getLayoutParams();
+        btsLp.leftMargin = dp(ctx, 6);
+        btnBtSettingsChip.setOnClickListener(v -> {
+            if (scanController != null) {
+                scanController.stopScan();
+            }
+            panel.dialog.dismiss();
+            if (onOpenBluetoothSettings != null) {
+                onOpenBluetoothSettings.run();
+            }
+        });
+        sec1Header.addView(btnBtSettingsChip);
+        panel.body.addView(sec1Header);
+
+        final String cleanPreselect = preselectAddress == null ? "" : preselectAddress.trim().toUpperCase(Locale.ROOT);
+        final String cleanSavedAddr = savedSessionAddress == null ? "" : savedSessionAddress.trim().toUpperCase(Locale.ROOT);
+        final Set<String> shownAddresses = new HashSet<>();
+        final BluetoothDevice[] selectedDevice = {null};
+        final List<LinearLayout> rowViews = new ArrayList<>();
+        final List<View> rowDots = new ArrayList<>();
+        final List<BluetoothDevice> rowDevices = new ArrayList<>();
+        final boolean[] isScanning = {false};
+
+        final LinearLayout pairedContainer = new LinearLayout(ctx);
+        pairedContainer.setOrientation(LinearLayout.VERTICAL);
+        panel.body.addView(pairedContainer);
+
+        final LinearLayout extraPairedContainer = new LinearLayout(ctx);
+        extraPairedContainer.setOrientation(LinearLayout.VERTICAL);
+        extraPairedContainer.setVisibility(View.GONE);
+        panel.body.addView(extraPairedContainer);
+
+        final TextView btnToggleMore = new TextView(ctx);
+        btnToggleMore.setTextColor(ACCENT_BLUE);
+        btnToggleMore.setTextSize(11.5f);
+        btnToggleMore.setTypeface(null, Typeface.BOLD);
+        btnToggleMore.setGravity(Gravity.CENTER);
+        btnToggleMore.setPadding(dp(ctx, 10), dp(ctx, 7), dp(ctx, 10), dp(ctx, 7));
+        btnToggleMore.setBackground(makeInteractiveBox(ctx, BG_INPUT, BORDER_SUBTLE, 10));
+        LinearLayout.LayoutParams tmLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tmLp.bottomMargin = dp(ctx, 8);
+        btnToggleMore.setLayoutParams(tmLp);
+        btnToggleMore.setVisibility(View.GONE);
+        panel.body.addView(btnToggleMore);
+
+        final TextView tvEmptyPaired = new TextView(ctx);
+        tvEmptyPaired.setText("Eşleştirilmiş cihaz görünmüyor. Yukarıdan \"Tara\" ile bilgisayarını bulabilir veya BT Ayarları'ndan eşleştirebilirsin.");
+        tvEmptyPaired.setTextColor(TEXT_MUTED);
+        tvEmptyPaired.setTextSize(12f);
+        tvEmptyPaired.setBackground(makeBox(ctx, BG_INPUT, BORDER_SUBTLE, 11));
+        tvEmptyPaired.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
+        LinearLayout.LayoutParams epLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        epLp.bottomMargin = dp(ctx, 10);
+        tvEmptyPaired.setLayoutParams(epLp);
+        tvEmptyPaired.setVisibility((pairedDevices == null || pairedDevices.isEmpty()) ? View.VISIBLE : View.GONE);
+        panel.body.addView(tvEmptyPaired);
+
+        final TextView tvScanStatus = new TextView(ctx);
+        tvScanStatus.setTextColor(ACCENT_BLUE);
+        tvScanStatus.setTextSize(11.5f);
+        LinearLayout.LayoutParams ssLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ssLp.bottomMargin = dp(ctx, 6);
+        tvScanStatus.setLayoutParams(ssLp);
+        tvScanStatus.setVisibility(View.GONE);
+        panel.body.addView(tvScanStatus);
+
+        final LinearLayout nearbyContainer = new LinearLayout(ctx);
+        nearbyContainer.setOrientation(LinearLayout.VERTICAL);
+        panel.body.addView(nearbyContainer);
+
+        // Ayirici
+        View divider = new View(ctx);
+        divider.setBackgroundColor(BORDER_SUBTLE);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
+        divLp.topMargin = dp(ctx, 4);
+        divLp.bottomMargin = dp(ctx, 12);
+        divider.setLayoutParams(divLp);
+        panel.body.addView(divider);
+
+        // 2. Bolum: 6 Haneli Eslestirme Kodu (her zaman gorunur)
+        TextView tvSec2 = new TextView(ctx);
+        tvSec2.setText("2. Eşleştirme Kodu");
+        tvSec2.setTextColor(TEXT_PRIMARY);
+        tvSec2.setTextSize(12.5f);
+        tvSec2.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams s2Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        s2Lp.bottomMargin = dp(ctx, 6);
+        tvSec2.setLayoutParams(s2Lp);
+        panel.body.addView(tvSec2);
+
+        final EditText etCode = createInput(ctx, "000-000");
+        etCode.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etCode.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        etCode.setTextSize(18f);
+        etCode.setLetterSpacing(0.18f);
+        etCode.setGravity(Gravity.CENTER);
+        etCode.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        etCode.setFilters(new InputFilter[]{new InputFilter.LengthFilter(7)});
+        LinearLayout.LayoutParams codeLp = (LinearLayout.LayoutParams) etCode.getLayoutParams();
+        codeLp.bottomMargin = dp(ctx, 6);
+        etCode.setLayoutParams(codeLp);
+        if (!forceFreshCode && initialCode != null) {
+            String digits = initialCode.replaceAll("[^0-9]", "");
+            if (digits.length() > 6) {
+                digits = digits.substring(0, 6);
+            }
+            if (!digits.isEmpty()) {
+                String formatted = digits.length() > 3
+                        ? digits.substring(0, 3) + "-" + digits.substring(3)
+                        : digits;
+                etCode.setText(formatted);
+                etCode.setSelection(formatted.length());
+            }
+        }
+        panel.body.addView(etCode);
+
+        final TextView tvCodeHint = new TextView(ctx);
+        tvCodeHint.setTextSize(11.5f);
+        tvCodeHint.setTextColor(TEXT_SECONDARY);
+        LinearLayout.LayoutParams chLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chLp.bottomMargin = dp(ctx, 4);
+        tvCodeHint.setLayoutParams(chLp);
+        panel.body.addView(tvCodeHint);
+
+        final TextView tvError = new TextView(ctx);
+        tvError.setTextSize(11.5f);
+        tvError.setTextColor(0xFFF87171);
+        tvError.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams erLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        erLp.topMargin = dp(ctx, 2);
+        tvError.setLayoutParams(erLp);
+        tvError.setVisibility(View.GONE);
+        panel.body.addView(tvError);
+
+        // Footer butonlari (dinamik metinli ana buton)
+        LinearLayout footerRow = new LinearLayout(ctx);
+        footerRow.setOrientation(LinearLayout.HORIZONTAL);
+        footerRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams frLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        frLp.topMargin = dp(ctx, 14);
+        footerRow.setLayoutParams(frLp);
+
+        TextView btnCancel = createPillButton(ctx, "İptal", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        btnCancel.setOnClickListener(v -> panel.dialog.dismiss());
+        footerRow.addView(btnCancel);
+
+        final TextView btnConnect = createPillButton(ctx, "Kodla Bağlan", ACCENT_BLUE, ACCENT_BLUE, TEXT_PRIMARY);
+        LinearLayout.LayoutParams conLp = (LinearLayout.LayoutParams) btnConnect.getLayoutParams();
+        conLp.leftMargin = dp(ctx, 8);
+        footerRow.addView(btnConnect);
+        panel.root.addView(footerRow);
+
+        final Runnable refreshSelectionUi = () -> {
+            BluetoothDevice sel = selectedDevice[0];
+            String selAddr = (sel != null && sel.getAddress() != null)
+                    ? sel.getAddress().trim().toUpperCase(Locale.ROOT)
+                    : "";
+            for (int i = 0; i < rowViews.size(); i++) {
+                BluetoothDevice d = rowDevices.get(i);
+                String dAddr = d.getAddress() != null ? d.getAddress().trim().toUpperCase(Locale.ROOT) : "";
+                boolean isSel = !selAddr.isEmpty() && selAddr.equals(dAddr);
+                styleSelectableBluetoothRow(ctx, rowViews.get(i), rowDots.get(i), isSel);
+            }
+
+            boolean selBonded = false;
+            if (sel != null) {
+                try {
+                    selBonded = sel.getBondState() == BluetoothDevice.BOND_BONDED;
+                } catch (SecurityException ignored) {
+                }
+            }
+            boolean canReuseSaved = !forceFreshCode
+                    && hasSavedSession
+                    && sel != null
+                    && selBonded
+                    && !cleanSavedAddr.isEmpty()
+                    && cleanSavedAddr.equals(selAddr);
+
+            String typedDigits = etCode.getText().toString().replaceAll("[^0-9]", "");
+            if (sel == null) {
+                tvCodeHint.setText("Önce yukarıdan bilgisayarını seç, ardından masaüstündeki 6 haneli kodu gir.");
+                tvCodeHint.setTextColor(TEXT_MUTED);
+                btnConnect.setText("Bağlan");
+            } else if (typedDigits.length() >= 6) {
+                tvCodeHint.setText(selBonded
+                        ? "Girilen 6 haneli yeni eşleştirme kodu ile bağlanılacak."
+                        : "Önce Bluetooth eşleştirmesi yapılacak, ardından girilen 6 haneli kodla bağlanılacak.");
+                tvCodeHint.setTextColor(TEXT_SECONDARY);
+                btnConnect.setText(selBonded ? "Kodla Bağlan" : "Eşleştir ve Bağlan");
+            } else if (canReuseSaved) {
+                tvCodeHint.setText("Bu bilgisayar için kayıtlı oturum mevcut. Boş bırakıp devam edebilir veya yeni 6 haneli kod girebilirsin.");
+                tvCodeHint.setTextColor(0xFF86EFAC);
+                btnConnect.setText("Kayıtlı Oturumla Bağlan");
+            } else {
+                tvCodeHint.setText(selBonded
+                        ? "Masaüstündeki AgaBridge Bluetooth sekmesinde görünen 6 haneli kodu gir."
+                        : "Bu cihaz henüz eşli değil. 6 haneli kodu girip devam et; önce sistem eşleştirmesi istenecek.");
+                tvCodeHint.setTextColor(TEXT_SECONDARY);
+                btnConnect.setText(selBonded ? "Kodla Bağlan" : "Eşleştir ve Bağlan");
+            }
+        };
+
+        final java.util.function.BiConsumer<LinearLayout, BluetoothDevice> addDeviceRow = (targetContainer, dev) -> {
+            String addr = dev.getAddress() != null ? dev.getAddress().trim().toUpperCase(Locale.ROOT) : "";
+            boolean isLast = !cleanSavedAddr.isEmpty() && cleanSavedAddr.equals(addr);
+            boolean isComputer = false;
+            boolean isBonded = false;
+            try {
+                BluetoothClass bc = dev.getBluetoothClass();
+                isComputer = bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.COMPUTER;
+                isBonded = dev.getBondState() == BluetoothDevice.BOND_BONDED;
+            } catch (SecurityException ignored) {
+            }
+
+            String tagText;
+            int tagColor;
+            int tagBg;
+            if (isLast && hasSavedSession && !forceFreshCode && isBonded) {
+                tagText = "Kayıtlı";
+                tagColor = STATUS_GREEN;
+                tagBg = 0x2222C55E;
+            } else if (!isBonded) {
+                tagText = "Yeni";
+                tagColor = 0xFFF59E0B;
+                tagBg = 0x22F59E0B;
+            } else if (isComputer) {
+                tagText = "Bilgisayar";
+                tagColor = ACCENT_BLUE;
+                tagBg = 0x223B82F6;
+            } else {
+                tagText = "Eşli";
+                tagColor = TEXT_SECONDARY;
+                tagBg = 0x22A1A1AA;
+            }
+
+            View[] dotHolder = new View[1];
+            LinearLayout row = buildSelectableBluetoothRow(
+                    ctx,
+                    dev,
+                    tagText,
+                    tagColor,
+                    tagBg,
+                    dotHolder,
+                    () -> {
+                        selectedDevice[0] = dev;
+                        tvError.setVisibility(View.GONE);
+                        refreshSelectionUi.run();
+                    }
+            );
+            rowViews.add(row);
+            rowDots.add(dotHolder[0]);
+            rowDevices.add(dev);
+            targetContainer.addView(row);
+        };
+
+        if (pairedDevices != null && !pairedDevices.isEmpty()) {
+            int visibleLimit = 3;
+            int extraCount = 0;
+            BluetoothDevice preselectCandidate = null;
+            BluetoothDevice firstComputer = null;
+            for (int i = 0; i < pairedDevices.size(); i++) {
+                BluetoothDevice dev = pairedDevices.get(i);
+                String addr = dev.getAddress() != null ? dev.getAddress().trim().toUpperCase(Locale.ROOT) : "";
+                if (!addr.isEmpty() && !shownAddresses.add(addr)) {
+                    continue;
+                }
+                if (!cleanPreselect.isEmpty() && cleanPreselect.equals(addr)) {
+                    preselectCandidate = dev;
+                }
+                if (firstComputer == null) {
+                    try {
+                        BluetoothClass bc = dev.getBluetoothClass();
+                        if (bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.COMPUTER) {
+                            firstComputer = dev;
+                        }
+                    } catch (SecurityException ignored) {
+                    }
+                }
+                if (i < visibleLimit || (!cleanPreselect.isEmpty() && cleanPreselect.equals(addr))) {
+                    addDeviceRow.accept(pairedContainer, dev);
+                } else {
+                    addDeviceRow.accept(extraPairedContainer, dev);
+                    extraCount++;
+                }
+            }
+            if (extraCount > 0) {
+                final int hiddenCount = extraCount;
+                btnToggleMore.setText("Diğer eşli cihazları göster (+" + hiddenCount + ")");
+                btnToggleMore.setVisibility(View.VISIBLE);
+                btnToggleMore.setOnClickListener(v -> {
+                    boolean show = extraPairedContainer.getVisibility() != View.VISIBLE;
+                    extraPairedContainer.setVisibility(show ? View.VISIBLE : View.GONE);
+                    btnToggleMore.setText(show
+                            ? "Diğer eşli cihazları gizle"
+                            : "Diğer eşli cihazları göster (+" + hiddenCount + ")");
+                });
+            }
+            if (preselectCandidate != null) {
+                selectedDevice[0] = preselectCandidate;
+            } else if (firstComputer != null) {
+                selectedDevice[0] = firstComputer;
+            } else if (!rowDevices.isEmpty()) {
+                selectedDevice[0] = rowDevices.get(0);
+            }
+        }
+
+        if (btnScanChip != null && scanController != null) {
+            btnScanChip.setOnClickListener(v -> {
+                if (isScanning[0]) {
+                    scanController.stopScan();
+                    return;
+                }
+                isScanning[0] = true;
+                btnScanChip.setText("Durdur");
+                tvScanStatus.setText("Yakındaki Bluetooth cihazları taranıyor...");
+                tvScanStatus.setTextColor(ACCENT_BLUE);
+                tvScanStatus.setVisibility(View.VISIBLE);
+                nearbyContainer.removeAllViews();
+                scanController.startScan(
+                        found -> {
+                            if (!panel.dialog.isShowing() || found == null) {
+                                return;
+                            }
+                            String addr = found.getAddress() != null
+                                    ? found.getAddress().trim().toUpperCase(Locale.ROOT)
+                                    : "";
+                            if (addr.isEmpty() || !shownAddresses.add(addr)) {
+                                return;
+                            }
+                            tvEmptyPaired.setVisibility(View.GONE);
+                            addDeviceRow.accept(nearbyContainer, found);
+                            if (selectedDevice[0] == null) {
+                                selectedDevice[0] = found;
+                            }
+                            refreshSelectionUi.run();
+                        },
+                        () -> {
+                            if (!panel.dialog.isShowing()) {
+                                return;
+                            }
+                            isScanning[0] = false;
+                            btnScanChip.setText("Tara");
+                            if (nearbyContainer.getChildCount() == 0) {
+                                tvScanStatus.setText("Yeni cihaz bulunamadı. Bilgisayarın Bluetooth görünürlüğü açık olmalı.");
+                                tvScanStatus.setTextColor(TEXT_MUTED);
+                            } else {
+                                tvScanStatus.setText("Tarama tamamlandı (" + nearbyContainer.getChildCount() + " cihaz bulundu).");
+                                tvScanStatus.setTextColor(TEXT_SECONDARY);
+                            }
+                        }
+                );
+            });
+        }
+
+        etCode.addTextChangedListener(new TextWatcher() {
+            private boolean selfChange = false;
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (selfChange) {
+                    return;
+                }
+                String digits = s.toString().replaceAll("[^0-9]", "");
+                if (digits.length() > 6) {
+                    digits = digits.substring(0, 6);
+                }
+                String formatted = digits.length() > 3
+                        ? digits.substring(0, 3) + "-" + digits.substring(3)
+                        : digits;
+                if (!formatted.equals(s.toString())) {
+                    selfChange = true;
+                    etCode.setText(formatted);
+                    etCode.setSelection(formatted.length());
+                    selfChange = false;
+                }
+                tvError.setVisibility(View.GONE);
+                refreshSelectionUi.run();
+            }
+        });
+
+        final Runnable attemptConnect = () -> {
+            BluetoothDevice sel = selectedDevice[0];
+            if (sel == null) {
+                tvError.setText("Lütfen bağlanmak istediğin bilgisayarı seç.");
+                tvError.setVisibility(View.VISIBLE);
+                return;
+            }
+            String rawCode = etCode.getText().toString().trim();
+            String digits = rawCode.replaceAll("[^0-9]", "");
+            String selAddr = sel.getAddress() != null ? sel.getAddress().trim().toUpperCase(Locale.ROOT) : "";
+            boolean selBonded = false;
+            try {
+                selBonded = sel.getBondState() == BluetoothDevice.BOND_BONDED;
+            } catch (SecurityException ignored) {
+            }
+            boolean canReuseSaved = !forceFreshCode
+                    && hasSavedSession
+                    && selBonded
+                    && !cleanSavedAddr.isEmpty()
+                    && cleanSavedAddr.equals(selAddr);
+
+            if (digits.length() == 6) {
+                String formattedCode = digits.substring(0, 3) + "-" + digits.substring(3);
+                if (scanController != null) {
+                    scanController.stopScan();
+                }
+                panel.dialog.dismiss();
+                if (callback != null) {
+                    callback.onConnect(sel, formattedCode, false);
+                }
+                return;
+            }
+
+            if (digits.isEmpty() && canReuseSaved) {
+                if (scanController != null) {
+                    scanController.stopScan();
+                }
+                panel.dialog.dismiss();
+                if (callback != null) {
+                    callback.onConnect(sel, "", true);
+                }
+                return;
+            }
+
+            tvError.setText(digits.isEmpty()
+                    ? "Masaüstündeki 6 haneli eşleştirme kodunu gir."
+                    : "Eşleştirme kodu 6 rakam olmalı (" + digits.length() + "/6).");
+            tvError.setVisibility(View.VISIBLE);
+            etCode.requestFocus();
+        };
+
+        btnConnect.setOnClickListener(v -> attemptConnect.run());
+        etCode.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
+                attemptConnect.run();
+                return true;
+            }
+            return false;
+        });
+
+        panel.dialog.setOnDismissListener(d -> {
+            if (scanController != null) {
+                scanController.stopScan();
+            }
+        });
+
+        refreshSelectionUi.run();
+        panel.dialog.show();
+    }
+
+    private static TextView createCompactChipButton(Context ctx, String text, int fillColor, int strokeColor, int textColor) {
+        TextView btn = new TextView(ctx);
+        btn.setText(text);
+        btn.setTextColor(textColor);
+        btn.setTextSize(11f);
+        btn.setTypeface(null, Typeface.BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(dp(ctx, 10), dp(ctx, 5), dp(ctx, 10), dp(ctx, 5));
+        btn.setBackground(makeInteractiveBox(ctx, fillColor, strokeColor, 9));
+        btn.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return btn;
+    }
+
+    @SuppressLint("MissingPermission")
+    private static LinearLayout buildSelectableBluetoothRow(
+            Context ctx,
+            BluetoothDevice dev,
+            String tagText,
+            int tagFg,
+            int tagBg,
+            View[] outRadioDot,
+            Runnable onClick
+    ) {
+        String name = "";
+        try {
+            if (dev.getName() != null) {
+                name = dev.getName().trim();
+            }
+        } catch (SecurityException ignored) {
+        }
+        if (name.isEmpty()) {
+            name = "Bilinmeyen Cihaz";
+        }
+        String addr = dev.getAddress() != null ? dev.getAddress() : "";
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(ctx, 7);
+        row.setLayoutParams(lp);
+
+        View dot = new View(ctx);
+        int dotSize = dp(ctx, 16);
+        dot.setLayoutParams(new LinearLayout.LayoutParams(dotSize, dotSize));
+        outRadioDot[0] = dot;
+        row.addView(dot);
+
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = dp(ctx, 11);
+        tlp.rightMargin = dp(ctx, 8);
+        textCol.setLayoutParams(tlp);
+
+        TextView tvName = new TextView(ctx);
+        tvName.setText(name);
+        tvName.setTextColor(TEXT_PRIMARY);
+        tvName.setTextSize(13.5f);
+        tvName.setTypeface(null, Typeface.BOLD);
+        tvName.setMaxLines(1);
+        tvName.setEllipsize(TextUtils.TruncateAt.END);
+
+        TextView tvAddr = new TextView(ctx);
+        tvAddr.setText(addr);
+        tvAddr.setTextColor(TEXT_MUTED);
+        tvAddr.setTextSize(10.5f);
+        tvAddr.setMaxLines(1);
+
+        textCol.addView(tvName);
+        textCol.addView(tvAddr);
+        row.addView(textCol);
+
+        if (tagText != null && !tagText.isEmpty()) {
+            TextView tvTag = new TextView(ctx);
+            tvTag.setText(tagText);
+            tvTag.setTextColor(tagFg);
+            tvTag.setTextSize(10f);
+            tvTag.setTypeface(null, Typeface.BOLD);
+            tvTag.setMaxLines(1);
+            tvTag.setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3));
+            tvTag.setBackground(makeBox(ctx, tagBg, tagBg, 8));
+            row.addView(tvTag);
+        }
+
+        styleSelectableBluetoothRow(ctx, row, dot, false);
+        row.setOnClickListener(v -> onClick.run());
+        return row;
+    }
+
+    private static void styleSelectableBluetoothRow(Context ctx, LinearLayout row, View dot, boolean selected) {
+        row.setBackground(makeInteractiveBox(
+                ctx,
+                selected ? 0x243B82F6 : BG_INPUT,
+                selected ? ACCENT_BLUE : BORDER_SUBTLE,
+                12
+        ));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.OVAL);
+        if (selected) {
+            gd.setColor(ACCENT_BLUE);
+            gd.setStroke(dp(ctx, 3), 0x553B82F6);
+        } else {
+            gd.setColor(Color.TRANSPARENT);
+            gd.setStroke(dp(ctx, 2), BORDER_SUBTLE);
+        }
+        dot.setBackground(gd);
     }
 
     @SuppressLint("MissingPermission")

@@ -696,7 +696,7 @@ public class ScreenMirrorService extends Service {
 
         return new NotificationCompat.Builder(this, MIRROR_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
                 .setColor(0xFF3B82F6)
                 .setContentTitle("AgaBridge Ekran Yansıtma")
                 .setContentText("Telefon ekranı bilgisayara şifreli aktarılıyor")

@@ -300,11 +300,14 @@ public final class LanSyncClient {
                     if (wasConnected) {
                         mainHandler.post(() -> listener.onDisconnected("Bluetooth bağlantısı koptu.", false));
                     } else {
-                        String msg = ex.getMessage();
-                        if (msg != null && msg.contains("zaman aşımı")) {
+                        String msg = ex.getMessage() == null ? "" : ex.getMessage();
+                        String lower = msg.toLowerCase(java.util.Locale.ROOT);
+                        if (lower.contains("zaman aşımı") || lower.contains("timeout")) {
                             postError(gen, "Bluetooth bağlantısı zaman aşımına uğradı (" + label + "). Masaüstünde AgaBridge açık ve Bluetooth hazır olmalı.");
+                        } else if (lower.contains("service discovery")) {
+                            postError(gen, "Masaüstünde AgaBridge Bluetooth servisi bulunamadı (" + label + "). Masaüstü uygulamasının güncel sürümle açık olduğundan emin olun.");
                         } else {
-                            postError(gen, "Bluetooth bağlantısı kurulamadı (" + label + "). Masaüstünde AgaBridge açık olmalı.");
+                            postError(gen, "Bluetooth bağlantısı kurulamadı (" + label + "). Masaüstünde AgaBridge açık ve Bluetooth hazır olmalı.");
                         }
                     }
                 }

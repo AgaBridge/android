@@ -246,6 +246,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private BluetoothDevice pendingBtDevice = null;
     private String pendingBtCode = "";
     private String pendingBtToken = "";
+    private boolean pendingBtAllowSavedToken = false;
     private String pendingManualHost = null;
     private int pendingManualPort = 8765;
     private String pendingManualCode = "";
@@ -254,6 +255,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private String bondingTargetAddress = "";
     private String bondingPairingCode = "";
     private String bondingToken = "";
+    private boolean bondingAllowSavedToken = false;
     private DarkDialogs.BluetoothDeviceCallback activeScanOnFound = null;
     private Runnable activeScanOnFinished = null;
     private boolean pendingStartDiscoveryAfterScanPerm = false;
@@ -309,10 +311,12 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 BluetoothDevice btDev = pendingBtDevice;
                 String code = pendingBtCode;
                 String tok = pendingBtToken;
+                boolean allowSaved = pendingBtAllowSavedToken;
                 pendingBtDevice = null;
                 pendingBtCode = "";
                 pendingBtToken = "";
-                bridgeService.connectBluetoothWithToken(btDev, code, tok);
+                pendingBtAllowSavedToken = false;
+                bridgeService.connectBluetoothWithToken(btDev, code, tok, allowSaved);
             }
             if (pendingShareText != null) {
                 String shared = pendingShareText;
@@ -1837,6 +1841,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     @SuppressLint("MissingPermission")
     private void openBluetoothDevicePicker() {
+        openBluetoothConnectSheet("", "", false);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void openBluetoothConnectSheet(String preselectAddress, String noticeBanner, boolean forceFreshCode) {
         BluetoothAdapter adapter = resolveBluetoothAdapter();
         if (adapter == null || !adapter.isEnabled()) {
             showToast("Bluetooth kapalı.");
@@ -1849,11 +1858,21 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             showToast("Bluetooth izni gerekiyor.");
             return;
         }
-        final String lastBtAddr = bridgeService != null ? bridgeService.getLastBluetoothAddress() : "";
+        final String savedBtAddr = bridgeService != null ? bridgeService.getLastBluetoothAddress() : "";
+        final boolean hasSavedToken = bridgeService != null && bridgeService.hasSavedToken();
+        final String effectivePreselect = (preselectAddress != null && !preselectAddress.trim().isEmpty())
+                ? preselectAddress.trim()
+                : savedBtAddr;
+
         List<BluetoothDevice> list = bonded != null ? new ArrayList<>(bonded) : new ArrayList<>();
         Collections.sort(list, (a, b) -> {
-            boolean aLast = !lastBtAddr.isEmpty() && lastBtAddr.equalsIgnoreCase(a.getAddress());
-            boolean bLast = !lastBtAddr.isEmpty() && lastBtAddr.equalsIgnoreCase(b.getAddress());
+            boolean aPre = !effectivePreselect.isEmpty() && effectivePreselect.equalsIgnoreCase(a.getAddress());
+            boolean bPre = !effectivePreselect.isEmpty() && effectivePreselect.equalsIgnoreCase(b.getAddress());
+            if (aPre != bPre) {
+                return aPre ? -1 : 1;
+            }
+            boolean aLast = !savedBtAddr.isEmpty() && savedBtAddr.equalsIgnoreCase(a.getAddress());
+            boolean bLast = !savedBtAddr.isEmpty() && savedBtAddr.equalsIgnoreCase(b.getAddress());
             if (aLast != bLast) {
                 return aLast ? -1 : 1;
             }
@@ -1866,11 +1885,34 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             String bn = safeBtName(b);
             return an.compareToIgnoreCase(bn);
         });
-        DarkDialogs.showBluetoothDevicePicker(
+
+        DarkDialogs.showBluetoothConnectSheet(
                 this,
                 list,
-                lastBtAddr,
-                this::connectSelectedBluetoothDevice,
+                effectivePreselect,
+                savedBtAddr,
+                hasSavedToken,
+                "",
+                noticeBanner,
+                forceFreshCode,
+                (device, pairingCode, useSavedToken) -> {
+                    if (device == null) {
+                        return;
+                    }
+                    if (pairingCode != null && !pairingCode.isEmpty() && etPairingCode != null) {
+                        etPairingCode.setText(pairingCode);
+                    }
+                    boolean isBonded = false;
+                    try {
+                        isBonded = device.getBondState() == BluetoothDevice.BOND_BONDED;
+                    } catch (SecurityException ignored) {
+                    }
+                    if (isBonded) {
+                        connectBluetoothWithTokenQueued(device, pairingCode, "", useSavedToken);
+                    } else {
+                        initiateBluetoothBondAndConnect(device, pairingCode, "", useSavedToken);
+                    }
+                },
                 this::openBluetoothSettings,
                 new DarkDialogs.BluetoothScanController() {
                     @Override
@@ -2015,6 +2057,17 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     @SuppressLint("MissingPermission")
     private void initiateBluetoothBondAndConnect(final BluetoothDevice device, final String pairingCode, final String token) {
+        String digits = pairingCode == null ? "" : pairingCode.replaceAll("[^0-9]", "");
+        initiateBluetoothBondAndConnect(device, pairingCode, token, digits.length() < 6);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void initiateBluetoothBondAndConnect(
+            final BluetoothDevice device,
+            final String pairingCode,
+            final String token,
+            final boolean allowSavedToken
+    ) {
         if (device == null || device.getAddress() == null) {
             return;
         }
@@ -2022,7 +2075,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         try {
             currentBondState = device.getBondState();
             if (currentBondState == BluetoothDevice.BOND_BONDED) {
-                connectBluetoothWithTokenQueued(device, pairingCode, token);
+                connectBluetoothWithTokenQueued(device, pairingCode, token, allowSavedToken);
                 return;
             }
         } catch (SecurityException ignored) {
@@ -2040,6 +2093,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         bondingTargetAddress = device.getAddress();
         bondingPairingCode = pairingCode == null ? "" : pairingCode;
         bondingToken = token == null ? "" : token;
+        bondingAllowSavedToken = allowSavedToken;
 
         btBondReceiver = new BroadcastReceiver() {
             @Override
@@ -2059,10 +2113,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 if (state == BluetoothDevice.BOND_BONDED) {
                     final String code = bondingPairingCode;
                     final String tok = bondingToken;
+                    final boolean allowSaved = bondingAllowSavedToken;
                     unregisterBondReceiver();
                     showToast("Bluetooth eşleşti, bağlanılıyor...");
                     // Yeni bond sonrasi karsi tarafin SDP ve link-key senkronizasyonu icin kisa bekleme.
-                    uiHandler.postDelayed(() -> connectBluetoothWithTokenQueued(dev, code, tok), 1000L);
+                    uiHandler.postDelayed(() -> connectBluetoothWithTokenQueued(dev, code, tok, allowSaved), 1000L);
                 } else if (state == BluetoothDevice.BOND_NONE && prev == BluetoothDevice.BOND_BONDING) {
                     unregisterBondReceiver();
                     showToast("Bluetooth eşleştirmesi iptal edildi.");
@@ -2089,48 +2144,28 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     }
 
     private void connectBluetoothWithTokenQueued(final BluetoothDevice device, final String pairingCode, final String explicitToken) {
+        String digits = pairingCode == null ? "" : pairingCode.replaceAll("[^0-9]", "");
+        connectBluetoothWithTokenQueued(device, pairingCode, explicitToken, digits.length() < 6);
+    }
+
+    private void connectBluetoothWithTokenQueued(
+            final BluetoothDevice device,
+            final String pairingCode,
+            final String explicitToken,
+            final boolean allowSavedToken
+    ) {
         if (device == null) {
             return;
         }
         if (bridgeService != null) {
-            bridgeService.connectBluetoothWithToken(device, pairingCode, explicitToken);
+            bridgeService.connectBluetoothWithToken(device, pairingCode, explicitToken, allowSavedToken);
         } else {
             pendingBtDevice = device;
             pendingBtCode = pairingCode == null ? "" : pairingCode;
             pendingBtToken = explicitToken == null ? "" : explicitToken;
+            pendingBtAllowSavedToken = allowSavedToken;
             startAndBindBridgeService();
         }
-    }
-
-    @SuppressLint("MissingPermission")
-    private void connectSelectedBluetoothDevice(final BluetoothDevice device) {
-        if (device == null) {
-            return;
-        }
-        boolean isBonded = false;
-        try {
-            isBonded = device.getBondState() == BluetoothDevice.BOND_BONDED;
-        } catch (SecurityException ignored) {
-        }
-        String typedCode = etPairingCode.getText().toString().trim();
-        boolean hasSavedToken = bridgeService != null && bridgeService.hasSavedToken();
-        if (typedCode.replace("-", "").length() >= 6 || (isBonded && hasSavedToken)) {
-            if (isBonded) {
-                connectBluetoothWithTokenQueued(device, typedCode, "");
-            } else {
-                initiateBluetoothBondAndConnect(device, typedCode, "");
-            }
-            return;
-        }
-        final boolean targetBonded = isBonded;
-        DarkDialogs.showPairingCodePrompt(this, safeBtName(device), code -> {
-            etPairingCode.setText(code);
-            if (targetBonded) {
-                connectBluetoothWithTokenQueued(device, code, "");
-            } else {
-                initiateBluetoothBondAndConnect(device, code, "");
-            }
-        });
     }
 
     @SuppressLint("MissingPermission")
@@ -3041,19 +3076,13 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     @Override
     public void onBluetoothAuthRejected(String btAddress, String btName, String reason) {
-        showToast(reason);
-        BluetoothAdapter adapter = resolveBluetoothAdapter();
-        if (adapter == null || btAddress == null || btAddress.isEmpty()) {
-            return;
-        }
-        try {
-            BluetoothDevice dev = adapter.getRemoteDevice(btAddress);
-            DarkDialogs.showPairingCodePrompt(this, btName, code -> {
-                etPairingCode.setText(code);
-                connectBluetoothWithTokenQueued(dev, code, "");
-            });
-        } catch (IllegalArgumentException ignored) {
-        }
+        String cleanReason = (reason == null || reason.trim().isEmpty())
+                ? "Eşleştirme kodu veya oturum reddedildi."
+                : reason.trim();
+        showToast(cleanReason);
+        String targetLabel = (btName == null || btName.trim().isEmpty()) ? "Masaüstü" : btName.trim();
+        String banner = cleanReason + " " + targetLabel + " ekranındaki güncel 6 haneli kodu gir.";
+        openBluetoothConnectSheet(btAddress == null ? "" : btAddress, banner, true);
     }
 
     private void updateHomeLastClipCard(List<ClipboardEntry> items) {
