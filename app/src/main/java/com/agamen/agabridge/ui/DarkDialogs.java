@@ -1,5 +1,8 @@
 package com.agamen.agabridge.ui;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.bluetooth.BluetoothClass;
@@ -29,6 +32,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import com.agamen.agabridge.model.GamepadProfile;
+import com.agamen.agabridge.model.NotificationEntry;
 import com.agamen.agabridge.model.GamepadProfile.ControlElement;
 import com.agamen.agabridge.model.ShortcutBinding;
 import java.util.ArrayList;
@@ -101,11 +105,47 @@ public final class DarkDialogs {
     private DarkDialogs() {
     }
 
-    public static void showDisconnectConfirm(Context ctx, Runnable onConfirm) {
-        Panel panel = createPanel(ctx, "Bağlantıyı Kes",
-                "Masaüstü ile aktif bağlantıyı kesmek istediğine emin misin?", 380);
+    public static void showNotificationDetails(Context ctx, NotificationEntry entry, Runnable onCopy) {
+        String app = entry.getApp().isEmpty() ? "" : " · " + entry.getApp();
+        String meta = entry.getSource() + app + " · " + entry.getFormattedTime();
+        Panel panel = createPanel(ctx, uiText(R.string.ui_notification_details), meta, 460);
+        String title = entry.getTitle();
+        String body = entry.getBody();
 
-        addDialogActions(ctx, panel, "İptal", "Evet, Kes", STATUS_RED, () -> {
+        if (!title.trim().isEmpty()) {
+            TextView heading = new TextView(ctx);
+            heading.setText(title);
+            heading.setTextColor(TEXT_PRIMARY);
+            heading.setTextSize(17f);
+            heading.setTypeface(null, Typeface.BOLD);
+            heading.setTextIsSelectable(true);
+            panel.body.addView(heading);
+        }
+
+        if ((!body.trim().isEmpty() && !body.equals(title)) || title.trim().isEmpty()) {
+            TextView message = new TextView(ctx);
+            message.setText(body.trim().isEmpty() ? uiText(R.string.ui_no_notification_text) : body);
+            message.setTextColor(TEXT_PRIMARY);
+            message.setTextSize(15f);
+            message.setTextIsSelectable(true);
+            message.setLineSpacing(dp(ctx, 3), 1f);
+            message.setPadding(0, title.trim().isEmpty() ? 0 : dp(ctx, 10), 0, 0);
+            panel.body.addView(message);
+        }
+
+        if (!entry.getCopyableText().isEmpty()) {
+            addDialogActions(ctx, panel, uiText(R.string.ui_close), uiText(R.string.ui_copy), KaroTheme.accent(ctx), onCopy);
+        } else {
+            addDialogActions(ctx, panel, uiText(R.string.ui_close), uiText(R.string.ui_ok), KaroTheme.accent(ctx), panel.dialog::dismiss);
+        }
+        panel.dialog.show();
+    }
+
+    public static void showDisconnectConfirm(Context ctx, Runnable onConfirm) {
+        Panel panel = createPanel(ctx, uiText(R.string.ui_disconnect),
+                uiText(R.string.ui_disconnect_from_your_computer), 380);
+
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), uiText(R.string.ui_disconnect_197), STATUS_RED, () -> {
             panel.dialog.dismiss();
             if (onConfirm != null) {
                 onConfirm.run();
@@ -130,8 +170,8 @@ public final class DarkDialogs {
     ) {
         Panel panel = createPanel(
                 ctx,
-                "Bluetooth ile Bağlan",
-                "Bilgisayarını seç, masaüstündeki 6 haneli eşleştirme kodunu gir ve bağlan.",
+                uiText(R.string.ui_connect_via_bluetooth),
+                uiText(R.string.ui_choose_your_computer_and_enter_the_6_digit_pairing),
                 440
         );
 
@@ -159,7 +199,7 @@ public final class DarkDialogs {
         sec1Header.setLayoutParams(s1Lp);
 
         TextView tvSec1 = new TextView(ctx);
-        tvSec1.setText("1. Bilgisayar Seç");
+        tvSec1.setText(uiText(R.string.ui_1_choose_computer));
         tvSec1.setTextColor(TEXT_PRIMARY);
         tvSec1.setTextSize(12.5f);
         tvSec1.setTypeface(null, Typeface.BOLD);
@@ -168,13 +208,13 @@ public final class DarkDialogs {
 
         final TextView btnScanChip;
         if (scanController != null) {
-            btnScanChip = createCompactChipButton(ctx, "Tara", 0x223B82F6, 0x883B82F6, TEXT_PRIMARY);
+            btnScanChip = createCompactChipButton(ctx, uiText(R.string.ui_scan), 0x223B82F6, 0x883B82F6, TEXT_PRIMARY);
             sec1Header.addView(btnScanChip);
         } else {
             btnScanChip = null;
         }
 
-        TextView btnBtSettingsChip = createCompactChipButton(ctx, "BT Ayarları", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        TextView btnBtSettingsChip = createCompactChipButton(ctx, uiText(R.string.ui_bt_settings), BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
         LinearLayout.LayoutParams btsLp = (LinearLayout.LayoutParams) btnBtSettingsChip.getLayoutParams();
         btsLp.leftMargin = dp(ctx, 6);
         btnBtSettingsChip.setOnClickListener(v -> {
@@ -222,7 +262,7 @@ public final class DarkDialogs {
         panel.body.addView(btnToggleMore);
 
         final TextView tvEmptyPaired = new TextView(ctx);
-        tvEmptyPaired.setText("Eşleştirilmiş cihaz görünmüyor. Yukarıdan \"Tara\" ile bilgisayarını bulabilir veya BT Ayarları'ndan eşleştirebilirsin.");
+        tvEmptyPaired.setText(uiText(R.string.ui_no_paired_devices_scan_or_pair_in_bluetooth_settin));
         tvEmptyPaired.setTextColor(TEXT_MUTED);
         tvEmptyPaired.setTextSize(12f);
         tvEmptyPaired.setBackground(makeBox(ctx, BG_INPUT, BORDER_SUBTLE, 11));
@@ -259,7 +299,7 @@ public final class DarkDialogs {
 
         // 2. Bolum: 6 Haneli Eslestirme Kodu (her zaman gorunur)
         TextView tvSec2 = new TextView(ctx);
-        tvSec2.setText("2. Eşleştirme Kodu");
+        tvSec2.setText(uiText(R.string.ui_2_pairing_code));
         tvSec2.setTextColor(TEXT_PRIMARY);
         tvSec2.setTextSize(12.5f);
         tvSec2.setTypeface(null, Typeface.BOLD);
@@ -324,11 +364,11 @@ public final class DarkDialogs {
         frLp.topMargin = dp(ctx, 14);
         footerRow.setLayoutParams(frLp);
 
-        TextView btnCancel = createPillButton(ctx, "İptal", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        TextView btnCancel = createPillButton(ctx, uiText(R.string.ui_cancel_196), BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
         btnCancel.setOnClickListener(v -> panel.dialog.dismiss());
         footerRow.addView(btnCancel);
 
-        final TextView btnConnect = createPillButton(ctx, "Kodla Bağlan", ACCENT_BLUE, ACCENT_BLUE, TEXT_PRIMARY);
+        final TextView btnConnect = createPillButton(ctx, uiText(R.string.ui_connect_with_code), ACCENT_BLUE, ACCENT_BLUE, TEXT_PRIMARY);
         LinearLayout.LayoutParams conLp = (LinearLayout.LayoutParams) btnConnect.getLayoutParams();
         conLp.leftMargin = dp(ctx, 8);
         footerRow.addView(btnConnect);
@@ -362,25 +402,25 @@ public final class DarkDialogs {
 
             String typedDigits = etCode.getText().toString().replaceAll("[^0-9]", "");
             if (sel == null) {
-                tvCodeHint.setText("Önce yukarıdan bilgisayarını seç, ardından masaüstündeki 6 haneli kodu gir.");
+                tvCodeHint.setText(uiText(R.string.ui_choose_your_computer_and_enter_the_6_digit_code));
                 tvCodeHint.setTextColor(TEXT_MUTED);
-                btnConnect.setText("Bağlan");
+                btnConnect.setText(uiText(R.string.ui_connect));
             } else if (typedDigits.length() >= 6) {
                 tvCodeHint.setText(selBonded
-                        ? "Girilen 6 haneli yeni eşleştirme kodu ile bağlanılacak."
-                        : "Önce Bluetooth eşleştirmesi yapılacak, ardından girilen 6 haneli kodla bağlanılacak.");
+                        ? uiText(R.string.ui_use_the_new_6_digit_pairing_code)
+                        : uiText(R.string.ui_pair_bluetooth_first_then_connect_with_the_6_digit));
                 tvCodeHint.setTextColor(TEXT_SECONDARY);
-                btnConnect.setText(selBonded ? "Kodla Bağlan" : "Eşleştir ve Bağlan");
+                btnConnect.setText(selBonded ? uiText(R.string.ui_connect_with_code) : uiText(R.string.ui_pair_and_connect));
             } else if (canReuseSaved) {
-                tvCodeHint.setText("Bu bilgisayar için kayıtlı oturum mevcut. Boş bırakıp devam edebilir veya yeni 6 haneli kod girebilirsin.");
+                tvCodeHint.setText(uiText(R.string.ui_session_saved_leave_blank_to_reuse_it_or_enter_a_n));
                 tvCodeHint.setTextColor(0xFF86EFAC);
-                btnConnect.setText("Kayıtlı Oturumla Bağlan");
+                btnConnect.setText(uiText(R.string.ui_use_saved_session));
             } else {
                 tvCodeHint.setText(selBonded
-                        ? "Masaüstündeki AgaBridge Bluetooth sekmesinde görünen 6 haneli kodu gir."
-                        : "Bu cihaz henüz eşli değil. 6 haneli kodu girip devam et; önce sistem eşleştirmesi istenecek.");
+                        ? uiText(R.string.ui_enter_the_code_from_the_bluetooth_tab_on_your_comp)
+                        : uiText(R.string.ui_device_not_paired_enter_the_code_and_confirm_syste));
                 tvCodeHint.setTextColor(TEXT_SECONDARY);
-                btnConnect.setText(selBonded ? "Kodla Bağlan" : "Eşleştir ve Bağlan");
+                btnConnect.setText(selBonded ? uiText(R.string.ui_connect_with_code) : uiText(R.string.ui_pair_and_connect));
             }
         };
 
@@ -400,19 +440,19 @@ public final class DarkDialogs {
             int tagColor;
             int tagBg;
             if (isLast && hasSavedSession && !forceFreshCode && isBonded) {
-                tagText = "Kayıtlı";
+                tagText = uiText(R.string.ui_saved);
                 tagColor = STATUS_GREEN;
                 tagBg = 0x2222C55E;
             } else if (!isBonded) {
-                tagText = "Yeni";
+                tagText = uiText(R.string.ui_new);
                 tagColor = 0xFFF59E0B;
                 tagBg = 0x22F59E0B;
             } else if (isComputer) {
-                tagText = "Bilgisayar";
+                tagText = uiText(R.string.ui_computer);
                 tagColor = ACCENT_BLUE;
                 tagBg = 0x223B82F6;
             } else {
-                tagText = "Eşli";
+                tagText = uiText(R.string.ui_paired);
                 tagColor = TEXT_SECONDARY;
                 tagBg = 0x22A1A1AA;
             }
@@ -469,14 +509,14 @@ public final class DarkDialogs {
             }
             if (extraCount > 0) {
                 final int hiddenCount = extraCount;
-                btnToggleMore.setText("Diğer eşli cihazları göster (+" + hiddenCount + ")");
+                btnToggleMore.setText(uiText(R.string.ui_show_other_paired_devices) + hiddenCount + ")");
                 btnToggleMore.setVisibility(View.VISIBLE);
                 btnToggleMore.setOnClickListener(v -> {
                     boolean show = extraPairedContainer.getVisibility() != View.VISIBLE;
                     extraPairedContainer.setVisibility(show ? View.VISIBLE : View.GONE);
                     btnToggleMore.setText(show
-                            ? "Diğer eşli cihazları gizle"
-                            : "Diğer eşli cihazları göster (+" + hiddenCount + ")");
+                            ? uiText(R.string.ui_hide_other_paired_devices)
+                            : uiText(R.string.ui_show_other_paired_devices) + hiddenCount + ")");
                 });
             }
             if (preselectCandidate != null) {
@@ -495,8 +535,8 @@ public final class DarkDialogs {
                     return;
                 }
                 isScanning[0] = true;
-                btnScanChip.setText("Durdur");
-                tvScanStatus.setText("Yakındaki Bluetooth cihazları taranıyor...");
+                btnScanChip.setText(uiText(R.string.ui_stop));
+                tvScanStatus.setText(uiText(R.string.ui_scanning_nearby_bluetooth_devices));
                 tvScanStatus.setTextColor(ACCENT_BLUE);
                 tvScanStatus.setVisibility(View.VISIBLE);
                 nearbyContainer.removeAllViews();
@@ -523,12 +563,12 @@ public final class DarkDialogs {
                                 return;
                             }
                             isScanning[0] = false;
-                            btnScanChip.setText("Tara");
+                            btnScanChip.setText(uiText(R.string.ui_scan));
                             if (nearbyContainer.getChildCount() == 0) {
-                                tvScanStatus.setText("Yeni cihaz bulunamadı. Bilgisayarın Bluetooth görünürlüğü açık olmalı.");
+                                tvScanStatus.setText(uiText(R.string.ui_no_new_devices_make_sure_your_computer_is_discover));
                                 tvScanStatus.setTextColor(TEXT_MUTED);
                             } else {
-                                tvScanStatus.setText("Tarama tamamlandı (" + nearbyContainer.getChildCount() + " cihaz bulundu).");
+                                tvScanStatus.setText(uiText(R.string.ui_scan_complete) + nearbyContainer.getChildCount() + uiText(R.string.ui_devices_found));
                                 tvScanStatus.setTextColor(TEXT_SECONDARY);
                             }
                         }
@@ -573,7 +613,7 @@ public final class DarkDialogs {
         final Runnable attemptConnect = () -> {
             BluetoothDevice sel = selectedDevice[0];
             if (sel == null) {
-                tvError.setText("Lütfen bağlanmak istediğin bilgisayarı seç.");
+                tvError.setText(uiText(R.string.ui_choose_a_computer_to_connect_to));
                 tvError.setVisibility(View.VISIBLE);
                 return;
             }
@@ -615,8 +655,8 @@ public final class DarkDialogs {
             }
 
             tvError.setText(digits.isEmpty()
-                    ? "Masaüstündeki 6 haneli eşleştirme kodunu gir."
-                    : "Eşleştirme kodu 6 rakam olmalı (" + digits.length() + "/6).");
+                    ? uiText(R.string.ui_enter_the_6_digit_pairing_code)
+                    : uiText(R.string.ui_pairing_code_must_be_6_digits) + digits.length() + "/6).");
             tvError.setVisibility(View.VISIBLE);
             etCode.requestFocus();
         };
@@ -672,7 +712,7 @@ public final class DarkDialogs {
         } catch (SecurityException ignored) {
         }
         if (name.isEmpty()) {
-            name = "Bilinmeyen Cihaz";
+            name = uiText(R.string.ui_unknown_device);
         }
         String addr = dev.getAddress() != null ? dev.getAddress() : "";
 
@@ -772,9 +812,9 @@ public final class DarkDialogs {
             BluetoothScanController scanController
     ) {
         String sub = (devices == null || devices.isEmpty())
-                ? "Eşleştirilmiş cihaz bulunamadı. Aşağıdan yakındaki cihazları tarayabilir veya BT ayarlarını açabilirsin."
-                : "Masaüstünde AgaBridge açıkken bağlanmak istediğin bilgisayarı seç.";
-        Panel panel = createPanel(ctx, "Bluetooth ile Bağlan", sub, 420);
+                ? uiText(R.string.ui_no_paired_devices_scan_nearby_or_open_bluetooth_se)
+                : uiText(R.string.ui_open_agabridge_on_your_computer_and_select_it_here);
+        Panel panel = createPanel(ctx, uiText(R.string.ui_connect_via_bluetooth), sub, 420);
 
         final Set<String> shownAddresses = new HashSet<>();
         final String cleanLastAddr = lastConnectedAddress == null
@@ -794,7 +834,7 @@ public final class DarkDialogs {
                     isComputer = bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.COMPUTER;
                 } catch (SecurityException ignored) {
                 }
-                String tagText = isLast ? "Son Bağlanılan" : (isComputer ? "Bilgisayar" : "");
+                String tagText = isLast ? uiText(R.string.ui_last_connected) : (isComputer ? uiText(R.string.ui_computer) : "");
                 int tagColor = isLast ? STATUS_GREEN : ACCENT_BLUE;
                 int tagBg = isLast ? 0x2222C55E : 0x223B82F6;
 
@@ -818,7 +858,7 @@ public final class DarkDialogs {
         }
 
         final TextView tvNearbyHeader = new TextView(ctx);
-        tvNearbyHeader.setText("Yakındaki Cihazlar");
+        tvNearbyHeader.setText(uiText(R.string.ui_nearby_devices));
         tvNearbyHeader.setTextColor(TEXT_SECONDARY);
         tvNearbyHeader.setTextSize(11.5f);
         tvNearbyHeader.setTypeface(null, Typeface.BOLD);
@@ -831,7 +871,7 @@ public final class DarkDialogs {
         panel.body.addView(tvNearbyHeader);
 
         final TextView tvScanStatus = new TextView(ctx);
-        tvScanStatus.setText("Yakındaki cihazlar taranıyor...");
+        tvScanStatus.setText(uiText(R.string.ui_scanning_nearby_devices));
         tvScanStatus.setTextColor(ACCENT_BLUE);
         tvScanStatus.setTextSize(11.5f);
         LinearLayout.LayoutParams ssLp = new LinearLayout.LayoutParams(
@@ -853,18 +893,18 @@ public final class DarkDialogs {
         footerWrap.setLayoutParams(fwLp);
 
         if (scanController != null) {
-            final TextView btnScan = createPillButton(ctx, "Yakındakileri Tara", 0x223B82F6, ACCENT_BLUE, TEXT_PRIMARY);
+            final TextView btnScan = createPillButton(ctx, uiText(R.string.ui_scan_nearby), 0x223B82F6, ACCENT_BLUE, TEXT_PRIMARY);
             LinearLayout.LayoutParams scanLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             scanLp.bottomMargin = dp(ctx, 8);
             btnScan.setLayoutParams(scanLp);
             btnScan.setOnClickListener(v -> {
                 tvNearbyHeader.setVisibility(View.VISIBLE);
-                tvScanStatus.setText("Yakındaki cihazlar taranıyor...");
+                tvScanStatus.setText(uiText(R.string.ui_scanning_nearby_devices));
                 tvScanStatus.setTextColor(ACCENT_BLUE);
                 tvScanStatus.setVisibility(View.VISIBLE);
                 nearbyContainer.removeAllViews();
-                btnScan.setText("Taranıyor...");
+                btnScan.setText(uiText(R.string.ui_scanning));
                 btnScan.setEnabled(false);
                 scanController.startScan(
                         found -> {
@@ -885,7 +925,7 @@ public final class DarkDialogs {
                             nearbyContainer.addView(buildBluetoothRow(
                                     ctx,
                                     found,
-                                    bonded ? "Eşli" : "Eşleştir",
+                                    bonded ? uiText(R.string.ui_paired) : uiText(R.string.ui_pair),
                                     bonded ? STATUS_GREEN : 0xFFF59E0B,
                                     bonded ? 0x2222C55E : 0x22F59E0B,
                                     () -> {
@@ -901,13 +941,13 @@ public final class DarkDialogs {
                             if (!panel.dialog.isShowing()) {
                                 return;
                             }
-                            btnScan.setText("Yakındakileri Tara");
+                            btnScan.setText(uiText(R.string.ui_scan_nearby));
                             btnScan.setEnabled(true);
                             if (nearbyContainer.getChildCount() == 0) {
-                                tvScanStatus.setText("Yeni cihaz bulunamadı. Bilgisayarın Bluetooth görünürlüğü açık olmalı.");
+                                tvScanStatus.setText(uiText(R.string.ui_no_new_devices_make_sure_your_computer_is_discover));
                                 tvScanStatus.setTextColor(TEXT_MUTED);
                             } else {
-                                tvScanStatus.setText("Tarama tamamlandı.");
+                                tvScanStatus.setText(uiText(R.string.ui_scan_complete_237));
                                 tvScanStatus.setTextColor(TEXT_SECONDARY);
                             }
                         }
@@ -920,7 +960,7 @@ public final class DarkDialogs {
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
-        TextView btnSettings = createPillButton(ctx, "BT Ayarları", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        TextView btnSettings = createPillButton(ctx, uiText(R.string.ui_bt_settings), BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
         btnSettings.setOnClickListener(v -> {
             if (scanController != null) {
                 scanController.stopScan();
@@ -932,7 +972,7 @@ public final class DarkDialogs {
         });
         footer.addView(btnSettings);
 
-        TextView btnClose = createPillButton(ctx, "Kapat", BG_INPUT, BORDER_SUBTLE, TEXT_PRIMARY);
+        TextView btnClose = createPillButton(ctx, uiText(R.string.ui_close), BG_INPUT, BORDER_SUBTLE, TEXT_PRIMARY);
         LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) btnClose.getLayoutParams();
         clp.leftMargin = dp(ctx, 8);
         btnClose.setOnClickListener(v -> panel.dialog.dismiss());
@@ -965,7 +1005,7 @@ public final class DarkDialogs {
         } catch (SecurityException ignored) {
         }
         if (name.isEmpty()) {
-            name = "Bilinmeyen Cihaz";
+            name = uiText(R.string.ui_unknown_device);
         }
         String addr = dev.getAddress() != null ? dev.getAddress() : "";
 
@@ -1032,12 +1072,12 @@ public final class DarkDialogs {
     }
 
     public static void showPairingCodePrompt(Context ctx, String deviceName, TextCallback callback) {
-        String label = (deviceName == null || deviceName.trim().isEmpty()) ? "Masaüstü" : deviceName.trim();
-        Panel panel = createPanel(ctx, "Eşleştirme Kodu",
-                label + " ekranındaki Bluetooth sekmesinde görünen 6 haneli kodu gir.", 400);
+        String label = (deviceName == null || deviceName.trim().isEmpty()) ? uiText(R.string.ui_desktop) : deviceName.trim();
+        Panel panel = createPanel(ctx, uiText(R.string.ui_pairing_code),
+                label + uiText(R.string.ui_enter_the_6_digit_code_from_the_bluetooth_tab), 400);
 
-        panel.body.addView(createFieldLabel(ctx, "6 Haneli Kod"));
-        EditText etCode = createInput(ctx, "Ör. 482-910");
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_6_digit_code)));
+        EditText etCode = createInput(ctx, uiText(R.string.ui_e_g_482_910));
         etCode.setInputType(InputType.TYPE_CLASS_NUMBER);
         etCode.setFilters(new InputFilter[]{new InputFilter.LengthFilter(7)});
         etCode.addTextChangedListener(new TextWatcher() {
@@ -1073,7 +1113,7 @@ public final class DarkDialogs {
         });
         panel.body.addView(etCode);
 
-        addDialogActions(ctx, panel, "İptal", "Bağlan", ACCENT_BLUE, () -> {
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), uiText(R.string.ui_connect), ACCENT_BLUE, () -> {
             String value = etCode.getText().toString().trim();
             if (value.replace("-", "").length() < 6) {
                 return;
@@ -1087,20 +1127,20 @@ public final class DarkDialogs {
     }
 
     public static void showNewProfile(Context ctx, int customCount, ProfileCreatedCallback callback) {
-        Panel panel = createPanel(ctx, "Yeni Oyun Kolu Düzeni",
-                "Düzenine bir ad ver ve başlangıç şablonunu seç.", 440);
+        Panel panel = createPanel(ctx, uiText(R.string.ui_new_gamepad_layout),
+                uiText(R.string.ui_name_your_layout_and_choose_a_template), 440);
 
-        panel.body.addView(createFieldLabel(ctx, "Düzen Adı"));
-        EditText etName = createInput(ctx, "Ör. Skyrim, ETS 2, Özel");
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_layout_name)));
+        EditText etName = createInput(ctx, uiText(R.string.ui_e_g_skyrim_ets_2_custom));
         panel.body.addView(etName);
 
-        panel.body.addView(createFieldLabel(ctx, "Başlangıç Şablonu"));
-        String[] titles = {"Temel", "Konsol", "GTA", "PUBG"};
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_template)));
+        String[] titles = {uiText(R.string.ui_basic), uiText(R.string.ui_console), "GTA", "PUBG"};
         String[] descs = {
-                "Boş başlangıç",
-                "Standart Xbox",
-                "Sürüş & Kamera",
-                "Nişan & Ateş"
+                uiText(R.string.ui_blank),
+                uiText(R.string.ui_standard_xbox),
+                uiText(R.string.ui_driving_camera),
+                uiText(R.string.ui_aim_fire)
         };
         final int[] selectedIdx = {0};
         final List<LinearLayout> cards = new ArrayList<>();
@@ -1156,10 +1196,10 @@ public final class DarkDialogs {
         }
         panel.body.addView(grid);
 
-        addDialogActions(ctx, panel, "İptal", "Düzenleyiciyi Aç", ACCENT_BLUE, () -> {
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), uiText(R.string.ui_open_editor), ACCENT_BLUE, () -> {
             String name = etName.getText().toString().trim();
             if (name.isEmpty()) {
-                name = "Özel " + (customCount + 1);
+                name = uiText(R.string.ui_custom_254) + (customCount + 1);
             }
             int idx = selectedIdx[0];
             GamepadProfile created;
@@ -1190,7 +1230,7 @@ public final class DarkDialogs {
             TextCallback callback
     ) {
         Panel panel = createPanel(ctx, title, subtitle, 400);
-        panel.body.addView(createFieldLabel(ctx, "Düzen Adı"));
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_layout_name)));
         EditText etName = createInput(ctx, hint);
         if (initialValue != null) {
             etName.setText(initialValue);
@@ -1198,7 +1238,7 @@ public final class DarkDialogs {
         }
         panel.body.addView(etName);
 
-        addDialogActions(ctx, panel, "İptal", positiveLabel, ACCENT_BLUE, () -> {
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), positiveLabel, ACCENT_BLUE, () -> {
             String value = etName.getText().toString().trim();
             panel.dialog.dismiss();
             if (callback != null) {
@@ -1209,14 +1249,14 @@ public final class DarkDialogs {
     }
 
     public static void showNewShortcut(Context ctx, ShortcutCreatedCallback callback) {
-        Panel panel = createPanel(ctx, "Yeni Masaüstü Kısayolu",
-                "Tuş kombinasyonunu seçip oyun kolu düzenine buton olarak ekleyebilirsin.", 460);
+        Panel panel = createPanel(ctx, uiText(R.string.ui_new_desktop_shortcut),
+                uiText(R.string.ui_choose_a_key_combination_and_add_it_as_a_gamepad_b), 460);
 
-        panel.body.addView(createFieldLabel(ctx, "Kısayol Adı"));
-        EditText etLabel = createInput(ctx, "Ör. Hızlı Kayıt, Harita, Envanter");
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_shortcut_name)));
+        EditText etLabel = createInput(ctx, uiText(R.string.ui_e_g_quick_save_map_inventory));
         panel.body.addView(etLabel);
 
-        panel.body.addView(createFieldLabel(ctx, "Değiştirici Tuşlar (Opsiyonel)"));
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_modifiers_optional)));
         final boolean[] modStates = {false, false, false};
         String[] modNames = {"Ctrl", "Alt", "Shift"};
         String[] modCodes = {"CTRL", "ALT", "SHIFT"};
@@ -1243,7 +1283,7 @@ public final class DarkDialogs {
         }
         panel.body.addView(modRow);
 
-        panel.body.addView(createFieldLabel(ctx, "Ana Tuş"));
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_main_key)));
         final List<String> keys = new ArrayList<>();
         String[] specials = {"F5", "F9", "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F10", "F11", "F12",
                 "ESC", "TAB", "ENTER", "SPACE", "BACKSPACE", "DELETE", "UP", "DOWN", "LEFT", "RIGHT"};
@@ -1259,7 +1299,7 @@ public final class DarkDialogs {
 
         final String[] selectedKey = {keys.get(0)};
         final TextView tvChosen = new TextView(ctx);
-        tvChosen.setText("Seçili Tuş: " + selectedKey[0]);
+        tvChosen.setText(uiText(R.string.ui_selected_key) + selectedKey[0]);
         tvChosen.setTextSize(12f);
         tvChosen.setTypeface(null, Typeface.BOLD);
         tvChosen.setTextColor(ACCENT_BLUE);
@@ -1299,7 +1339,7 @@ public final class DarkDialogs {
             chip.setTextSize(11f);
             chip.setOnClickListener(v -> {
                 selectedKey[0] = key;
-                tvChosen.setText("Seçili Tuş: " + key);
+                tvChosen.setText(uiText(R.string.ui_selected_key) + key);
                 for (int k = 0; k < keyChips.size(); k++) {
                     styleChip(ctx, keyChips.get(k), keys.get(k).equals(selectedKey[0]));
                 }
@@ -1315,7 +1355,7 @@ public final class DarkDialogs {
         keyScroll.addView(keyRowsWrap);
         panel.body.addView(keyScroll);
 
-        addDialogActions(ctx, panel, "İptal", "Kısayolu Kaydet", ACCENT_BLUE, () -> {
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), uiText(R.string.ui_save_shortcut), ACCENT_BLUE, () -> {
             List<String> mods = new ArrayList<>();
             for (int i = 0; i < modCodes.length; i++) {
                 if (modStates[i]) {
@@ -1340,11 +1380,11 @@ public final class DarkDialogs {
             return;
         }
         String kindDesc = describeKind(element.kind);
-        Panel panel = createPanel(ctx, "Öğe Özellikleri",
+        Panel panel = createPanel(ctx, uiText(R.string.ui_item_properties),
                 kindDesc + " • Kod: " + element.code, 430);
 
-        panel.body.addView(createFieldLabel(ctx, "Görünen Etiket"));
-        EditText etLabel = createInput(ctx, "Tuş etiketi");
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_display_label)));
+        EditText etLabel = createInput(ctx, uiText(R.string.ui_key_label));
         etLabel.setText(element.label);
         etLabel.setSelection(element.label != null ? element.label.length() : 0);
         panel.body.addView(etLabel);
@@ -1352,7 +1392,7 @@ public final class DarkDialogs {
         final boolean supportsShape = isShapeEditable(element.kind);
         final boolean[] chosenCircle = {element.circle};
         if (supportsShape) {
-            panel.body.addView(createFieldLabel(ctx, "Görünüm Şekli"));
+            panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_shape)));
             LinearLayout shapeRow = new LinearLayout(ctx);
             shapeRow.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
@@ -1360,8 +1400,8 @@ public final class DarkDialogs {
             slp.bottomMargin = dp(ctx, 10);
             shapeRow.setLayoutParams(slp);
 
-            final TextView chipCircle = createChip(ctx, "Daire", chosenCircle[0]);
-            final TextView chipRect = createChip(ctx, "Kapsül / Dikdörtgen", !chosenCircle[0]);
+            final TextView chipCircle = createChip(ctx, uiText(R.string.ui_circle), chosenCircle[0]);
+            final TextView chipRect = createChip(ctx, uiText(R.string.ui_pill_rectangle), !chosenCircle[0]);
 
             LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
             c1.rightMargin = dp(ctx, 8);
@@ -1386,7 +1426,7 @@ public final class DarkDialogs {
 
         final int[] chosenColor = {element.colorHex != 0 ? element.colorHex : ACCENT_BLUE};
         if (!GamepadProfile.KIND_TOUCH_LOOK.equals(element.kind)) {
-            panel.body.addView(createFieldLabel(ctx, "Vurgu Rengi"));
+            panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_accent_color)));
             LinearLayout colorRow = new LinearLayout(ctx);
             colorRow.setOrientation(LinearLayout.HORIZONTAL);
             colorRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1418,7 +1458,7 @@ public final class DarkDialogs {
         }
 
         TextView btnResetScale = new TextView(ctx);
-        btnResetScale.setText(String.format(Locale.US, "Boyutu Sıfırla (Şu an: %.2fx → 1.0x)", element.scale));
+        btnResetScale.setText(String.format(Locale.US, uiText(R.string.ui_reset_size_now_2fx_1_0x), element.scale));
         btnResetScale.setTextColor(TEXT_SECONDARY);
         btnResetScale.setTextSize(12f);
         btnResetScale.setGravity(Gravity.CENTER);
@@ -1431,12 +1471,12 @@ public final class DarkDialogs {
         final boolean[] resetScaleRequested = {false};
         btnResetScale.setOnClickListener(v -> {
             resetScaleRequested[0] = true;
-            btnResetScale.setText("Kaydedince boyut 1.00x olacak");
+            btnResetScale.setText(uiText(R.string.ui_size_will_reset_to_1_00x_when_saved));
             btnResetScale.setTextColor(ACCENT_BLUE);
         });
         panel.body.addView(btnResetScale);
 
-        addDialogActions(ctx, panel, "İptal", "Uygula", ACCENT_BLUE, () -> {
+        addDialogActions(ctx, panel, uiText(R.string.ui_cancel_196), uiText(R.string.ui_apply), ACCENT_BLUE, () -> {
             String newLabel = etLabel.getText().toString().trim();
             if (!newLabel.isEmpty()) {
                 element.label = newLabel;
@@ -1457,11 +1497,11 @@ public final class DarkDialogs {
     }
 
     public static void showAddElement(Context ctx, List<ShortcutBinding> shortcuts, ElementSelectedCallback callback) {
-        Panel panel = createPanel(ctx, "Sahneye Öğe / Kısayol Ekle",
-                "Eklemek istediğin kontrole dokun, ardından sahnede konumlandır.", 520);
+        Panel panel = createPanel(ctx, uiText(R.string.ui_add_item_or_shortcut),
+                uiText(R.string.ui_tap_a_control_to_add_it_then_position_it_on_the_ca), 520);
 
         if (shortcuts != null && !shortcuts.isEmpty()) {
-            panel.body.addView(createFieldLabel(ctx, "Kayıtlı Kısayollar"));
+            panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_saved_shortcuts)));
             for (ShortcutBinding sc : shortcuts) {
                 ControlElement el = new ControlElement(
                         UUID.randomUUID().toString(),
@@ -1474,18 +1514,18 @@ public final class DarkDialogs {
             }
         }
 
-        panel.body.addView(createFieldLabel(ctx, "Analog, D-Pad ve Kamera"));
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_sticks_d_pad_and_camera)));
         ControlElement[] primaryItems = {
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_STICK_L, "L", "L", 0.2f, 0.55f, 1.0f, ACCENT_BLUE, true),
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_STICK_R, "R", "R", 0.72f, 0.65f, 1.0f, ACCENT_BLUE, true),
-                new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_TOUCH_LOOK, "LOOK", "Kamera", 0.55f, 0.52f, 1.0f, TEXT_SECONDARY, false),
+                new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_TOUCH_LOOK, "LOOK", uiText(R.string.ui_camera), 0.55f, 0.52f, 1.0f, TEXT_SECONDARY, false),
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_DPAD, "DPAD", "D-Pad", 0.3f, 0.7f, 1.0f, ACCENT_BLUE, true)
         };
-        String[] primaryNames = {"Sol Analog (L)", "Sağ Analog (R)", "Kamera Alanı", "D-Pad (Yön)"};
-        String[] primarySub = {"Hareket ekseni", "Bakış ekseni", "Dokunmatik bakış", "4 yönlü tuş"};
+        String[] primaryNames = {uiText(R.string.ui_left_stick_l), uiText(R.string.ui_right_stick_r), uiText(R.string.ui_camera_area), uiText(R.string.ui_d_pad)};
+        String[] primarySub = {uiText(R.string.ui_movement_axis), uiText(R.string.ui_look_axis), uiText(R.string.ui_touch_look), uiText(R.string.ui_4_way_control)};
         addTwoColumnPickerGrid(ctx, primaryItems, primaryNames, primarySub, panel.body, panel.dialog, callback);
 
-        panel.body.addView(createFieldLabel(ctx, "Konsol Tuşları"));
+        panel.body.addView(createFieldLabel(ctx, uiText(R.string.ui_console_buttons)));
         ControlElement[] buttons = {
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_BTN, "A", "A", 0.5f, 0.5f, 1.0f, STATUS_GREEN, true),
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_BTN, "B", "B", 0.5f, 0.5f, 1.0f, STATUS_RED, true),
@@ -1500,15 +1540,15 @@ public final class DarkDialogs {
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_BTN, "L3", "L3", 0.5f, 0.5f, 1.0f, TEXT_SECONDARY, false),
                 new ControlElement(UUID.randomUUID().toString(), GamepadProfile.KIND_BTN, "R3", "R3", 0.5f, 0.5f, 1.0f, TEXT_SECONDARY, false)
         };
-        String[] btnTitles = {"A Tuşu", "B Tuşu", "X Tuşu", "Y Tuşu", "LB", "RB", "LT Tetik", "RT Tetik", "BACK", "START", "L3 Basış", "R3 Basış"};
-        String[] btnSubs = {"Yeşil Daire", "Kırmızı Daire", "Mavi Daire", "Kehribar Daire", "Üst Sol", "Üst Sağ", "Sol Tetik", "Sağ Tetik", "Geri / Menü", "Başlat", "Sol Analog", "Sağ Analog"};
+        String[] btnTitles = {uiText(R.string.ui_a_button), uiText(R.string.ui_b_button), uiText(R.string.ui_x_button), uiText(R.string.ui_y_button), "LB", "RB", uiText(R.string.ui_lt_trigger), uiText(R.string.ui_rt_trigger), "BACK", "START", uiText(R.string.ui_l3_press), uiText(R.string.ui_r3_press)};
+        String[] btnSubs = {uiText(R.string.ui_green_circle), uiText(R.string.ui_red_circle), uiText(R.string.ui_blue_circle), uiText(R.string.ui_amber_circle), uiText(R.string.ui_top_left), uiText(R.string.ui_top_right), uiText(R.string.ui_left_trigger), uiText(R.string.ui_right_trigger), uiText(R.string.ui_back_menu), uiText(R.string.ui_start), uiText(R.string.ui_left_stick), uiText(R.string.ui_right_stick)};
         addTwoColumnPickerGrid(ctx, buttons, btnTitles, btnSubs, panel.body, panel.dialog, callback);
 
         LinearLayout footer = new LinearLayout(ctx);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.END);
         footer.setPadding(0, dp(ctx, 8), 0, 0);
-        TextView btnClose = createPillButton(ctx, "Kapat", BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
+        TextView btnClose = createPillButton(ctx, uiText(R.string.ui_close), BG_INPUT, BORDER_SUBTLE, TEXT_SECONDARY);
         btnClose.setOnClickListener(v -> panel.dialog.dismiss());
         footer.addView(btnClose);
         panel.root.addView(footer);
@@ -1684,14 +1724,14 @@ public final class DarkDialogs {
     }
 
     private static String describeKind(String kind) {
-        if (GamepadProfile.KIND_STICK_L.equals(kind)) return "Sol Analog";
-        if (GamepadProfile.KIND_STICK_R.equals(kind)) return "Sağ Analog";
-        if (GamepadProfile.KIND_DPAD.equals(kind)) return "D-Pad Yön";
-        if (GamepadProfile.KIND_TOUCH_LOOK.equals(kind)) return "Kamera Alanı";
-        if (GamepadProfile.KIND_TRIGGER_LT.equals(kind)) return "Sol Tetik (LT)";
-        if (GamepadProfile.KIND_TRIGGER_RT.equals(kind)) return "Sağ Tetik (RT)";
-        if (GamepadProfile.KIND_SHORTCUT.equals(kind)) return "Masaüstü Kısayolu";
-        return "Oyun Kolu Tuşu";
+        if (GamepadProfile.KIND_STICK_L.equals(kind)) return uiText(R.string.ui_left_stick);
+        if (GamepadProfile.KIND_STICK_R.equals(kind)) return uiText(R.string.ui_right_stick);
+        if (GamepadProfile.KIND_DPAD.equals(kind)) return uiText(R.string.ui_d_pad_306);
+        if (GamepadProfile.KIND_TOUCH_LOOK.equals(kind)) return uiText(R.string.ui_camera_area);
+        if (GamepadProfile.KIND_TRIGGER_LT.equals(kind)) return uiText(R.string.ui_left_trigger_lt);
+        if (GamepadProfile.KIND_TRIGGER_RT.equals(kind)) return uiText(R.string.ui_right_trigger_rt);
+        if (GamepadProfile.KIND_SHORTCUT.equals(kind)) return uiText(R.string.ui_desktop_shortcut);
+        return uiText(R.string.ui_gamepad_button);
     }
 
     private static final class Panel {

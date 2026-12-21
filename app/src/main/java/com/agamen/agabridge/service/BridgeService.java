@@ -1,5 +1,7 @@
 package com.agamen.agabridge.service;
 
+import static com.agamen.brand.Language.uiText;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -36,6 +38,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Environment;
@@ -63,6 +66,7 @@ import com.agamen.agabridge.model.ReceivedFileEntry;
 import com.agamen.agabridge.network.DiscoveryListener;
 import com.agamen.agabridge.network.LanSyncClient;
 import com.agamen.agabridge.protocol.PairingPayload;
+import com.agamen.agabridge.protocol.FileReceipts.Result;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedInputStream;
@@ -201,7 +205,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
     private boolean attemptedDiscoveredFallback = false;
     private boolean attemptedCrossTransportFallback = false;
     private String pendingClipboardText = null;
-    private String statusSubtitle = "Masaüstü bekleniyor";
+    private String statusSubtitle = uiText(R.string.ui_waiting_for_desktop_128);
     private volatile boolean remoteMouseEnabled = false;
     private volatile boolean remoteGamepadEnabled = false;
     private volatile boolean screenMirrorPending = false;
@@ -222,6 +226,27 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
     private volatile double lastLatencyMs = -1.0;
     private volatile String activeSendFileName = "";
     private volatile int activeSendPercent = -1;
+
+    private int phoneBatteryPercent = -1;
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            updatePhoneBattery(intent);
+        }
+    };
+
+    private void updatePhoneBattery(Intent intent) {
+        if (intent == null || !Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+            return;
+        }
+        int percent = PhoneBatteryLevel.percent(
+                intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+                intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1));
+        if (percent >= 0 && phoneBatteryPercent != percent) {
+            phoneBatteryPercent = percent;
+            syncClient.sendBatteryPercent(percent);
+        }
+    }
 
     private final Runnable latencyPingRunnable = new Runnable() {
         @Override
@@ -248,6 +273,8 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         showDesktopNotificationAlerts = prefs.getBoolean(KEY_SHOW_DESKTOP_NOTIF_ALERTS, true);
         forwardPhoneNotifications = prefs.getBoolean(KEY_FORWARD_PHONE_NOTIFS, true);
         syncClient = new LanSyncClient(this);
+        // Protected system broadcast. Its sticky value also supplies the initial level.
+        updatePhoneBattery(registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
         discoveryListener = new DiscoveryListener(this, this);
         pluginClient = new PluginBridgeClient(this, new PluginBridgeClient.Listener() {
             @Override
@@ -277,7 +304,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         loadFilesFromPrefs();
         loadNotificationsFromPrefs();
 
-        startForeground(NOTIFICATION_ID, buildNotification("Masaüstü bağlantısı hazırlanıyor..."));
+        startForeground(NOTIFICATION_ID, buildNotification(uiText(R.string.ui_preparing_desktop_connection)));
         discoveryListener.start();
         registerWifiCallback();
         pluginClient.ensureBound();
@@ -311,9 +338,9 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             if (text != null && !text.trim().isEmpty()) {
                 if (isConnected()) {
                     sendClipboardText(text);
-                    Toast.makeText(this, "Masaüstüne gönderildi.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, uiText(R.string.ui_sent_to_desktop), Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(this, "Önce masaüstüne bağlanın.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, uiText(R.string.ui_connect_to_a_computer_first), Toast.LENGTH_SHORT).show();
                 }
             }
             return START_STICKY;
@@ -335,6 +362,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         }
         super.onDestroy();
         mainHandler.removeCallbacks(latencyPingRunnable);
+        unregisterReceiver(batteryReceiver);
         if (pluginClient != null) {
             pluginClient.unbind();
         }
@@ -376,7 +404,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         if (syncClient != null) {
             syncClient.disconnect();
         }
-        statusSubtitle = "Arka plan çalışma süresi doldu; devam etmek için uygulamayı açın.";
+        statusSubtitle = uiText(R.string.ui_background_time_expired_open_agabridge_to_continue);
         notifyStateChanged();
         try {
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -418,7 +446,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         if (syncClient != null) {
             syncClient.cancelPendingConnect();
         }
-        statusSubtitle = "Bağlantı iptal edildi.";
+        statusSubtitle = uiText(R.string.ui_connection_canceled);
         updateNotification();
         notifyStateChanged();
     }
@@ -475,7 +503,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             if (syncClient != null && isConnected()) {
                 syncClient.sendScreenControl("STATE|ERROR|Ekran yansıtma yalnızca Wi-Fi bağlantısında çalışır.");
             }
-            notifyToast("Ekran yansıtma yalnızca Wi-Fi bağlantısında başlatılabilir.");
+            notifyToast(uiText(R.string.ui_mirroring_requires_wi_fi_132));
             notifyScreenMirrorChangedUi();
             return;
         }
@@ -689,7 +717,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         BluetoothAdapter adapter = getBluetoothAdapter();
         if (adapter == null || !adapter.isEnabled()) {
             if (notifyIfUnavailable) {
-                notifyToast("Bluetooth kapalı. Bağlanmak için Bluetooth'u açın.");
+                notifyToast(uiText(R.string.ui_bluetooth_is_off_turn_it_on_to_connect));
             }
             return false;
         }
@@ -699,7 +727,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             pendingTransport = "BT";
             pendingBtAddress = btAddr;
             pendingBtName = prefs.getString(KEY_BT_NAME, peer);
-            statusSubtitle = (pendingBtName.isEmpty() ? peer : pendingBtName) + " ile Bluetooth bağlantısı kuruluyor...";
+            statusSubtitle = (pendingBtName.isEmpty() ? peer : pendingBtName) + uiText(R.string.ui_connecting_via_bluetooth);
             notifyStateChanged();
             updateNotification();
             syncClient.connectBluetooth(adapter, device, "", token);
@@ -718,7 +746,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         String host = prefs.getString(KEY_HOST, "");
         int port = prefs.getInt(KEY_PORT, 8765);
         String token = prefs.getString(KEY_TOKEN, "");
-        String peer = prefs.getString(KEY_PEER_NAME, "Masaüstü");
+        String peer = prefs.getString(KEY_PEER_NAME, uiText(R.string.ui_desktop));
 
         if (!autoConnect || token.isEmpty()) {
             return;
@@ -737,7 +765,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             pendingTransport = "WIFI";
             pendingHost = targetHost;
             pendingPort = targetPort;
-            statusSubtitle = peer + " ile bağlantı kuruluyor...";
+            statusSubtitle = peer + uiText(R.string.ui_connecting_135);
             notifyStateChanged();
             updateNotification();
             syncClient.connect(targetHost, targetPort, "", token);
@@ -752,7 +780,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         pendingTransport = "WIFI";
         pendingHost = payload.getHost();
         pendingPort = payload.getPort();
-        statusSubtitle = payload.getDeviceName() + " ile bağlantı kuruluyor...";
+        statusSubtitle = payload.getDeviceName() + uiText(R.string.ui_connecting_135);
         notifyStateChanged();
         updateNotification();
         syncClient.connect(payload.getHost(), payload.getPort(), payload.getPairingCode(), payload.getToken());
@@ -768,7 +796,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         pendingTransport = "WIFI";
         pendingHost = host;
         pendingPort = port;
-        statusSubtitle = host + " ile bağlantı kuruluyor...";
+        statusSubtitle = host + uiText(R.string.ui_connecting_135);
         notifyStateChanged();
         updateNotification();
         syncClient.connect(host, port, cleanCode, savedToken);
@@ -797,7 +825,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             return;
         }
         if (!hasBluetoothConnectPermission()) {
-            notifyToast("Bluetooth bağlantı izni gerekiyor.");
+            notifyToast(uiText(R.string.ui_bluetooth_connection_permission_required));
             return;
         }
         ensureServiceStartedForeground();
@@ -828,7 +856,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         } catch (SecurityException ignored) {
         }
         pendingBtName = devName.isEmpty() ? pendingBtAddress : devName;
-        statusSubtitle = pendingBtName + " ile Bluetooth bağlantısı kuruluyor...";
+        statusSubtitle = pendingBtName + uiText(R.string.ui_connecting_via_bluetooth);
         notifyStateChanged();
         updateNotification();
         syncClient.connectBluetooth(getBluetoothAdapter(), device, cleanCode, tokenToUse);
@@ -846,7 +874,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         String host = prefs.getString(KEY_HOST, "");
         int port = prefs.getInt(KEY_PORT, 8765);
         String token = prefs.getString(KEY_TOKEN, "");
-        String peer = prefs.getString(KEY_PEER_NAME, "Masaüstü");
+        String peer = prefs.getString(KEY_PEER_NAME, uiText(R.string.ui_desktop));
 
         if ("BT".equals(lastTransport) && tryReconnectSavedBluetooth(token, peer, host.isEmpty())) {
             if (discoveryListener != null) {
@@ -870,13 +898,13 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             if (discoveryListener != null) {
                 discoveryListener.sendProbe();
             }
-            notifyToast("Masaüstü aranıyor...");
+            notifyToast(uiText(R.string.ui_searching_for_desktop));
             return;
         }
         pendingTransport = "WIFI";
         pendingHost = targetHost;
         pendingPort = targetPort;
-        statusSubtitle = peer + " ile bağlantı kuruluyor...";
+        statusSubtitle = peer + uiText(R.string.ui_connecting_135);
         notifyStateChanged();
         updateNotification();
         syncClient.connect(targetHost, targetPort, "", token);
@@ -899,7 +927,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             pluginClient.setDesktopConnected(false);
         }
         stopScreenMirror();
-        statusSubtitle = "Masaüstü açıldığında otomatik algılanır veya QR/kod ile bağlanabilirsiniz.";
+        statusSubtitle = uiText(R.string.ui_open_agabridge_on_your_computer_for_automatic_disc);
         closeAllIncomingFiles();
         if (syncClient != null) {
             syncClient.disconnect();
@@ -919,7 +947,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
     public void sendClipboardText(String text) {
         if (!isConnected()) {
-            notifyToast("Önce masaüstüne bağlanın.");
+            notifyToast(uiText(R.string.ui_connect_to_a_computer_first));
             return;
         }
         syncClient.sendClipboard(text);
@@ -952,11 +980,11 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             return;
         }
         if (!isAllowedShareUri(uri)) {
-            notifyToast("Güvenlik nedeniyle bu dosya kaynağı desteklenmiyor.");
+            notifyToast(uiText(R.string.ui_this_file_source_is_blocked_for_security));
             return;
         }
         if (!isConnected()) {
-            notifyToast("Dosya göndermek için önce masaüstüne bağlanın.");
+            notifyToast(uiText(R.string.ui_connect_to_your_computer_before_sending_a_file));
             return;
         }
         fileSendExecutor.submit(() -> {
@@ -994,13 +1022,13 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                 }
             });
 
-            boolean ok = false;
+            Result result;
             try (InputStream rawIn = resolver.openInputStream(uri)) {
                 if (rawIn == null) {
-                    throw new IllegalStateException("Dosya okunamadı.");
+                    throw new IllegalStateException(uiText(R.string.ui_cannot_read_file));
                 }
                 BufferedInputStream bufferedIn = new BufferedInputStream(rawIn);
-                ok = syncClient.sendFileStreamBlocking(bufferedIn, finalName, resolvedSize, pct -> {
+                result = syncClient.sendFileStreamBlocking(bufferedIn, finalName, resolvedSize, pct -> {
                     activeSendPercent = pct;
                     mainHandler.post(() -> {
                         if (uiListener != null) {
@@ -1016,21 +1044,26 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     if (uiListener != null) {
                         uiListener.onFileSendProgress("", -1);
                     }
-                    notifyToast("Dosya gönderilemedi: " + err);
+                    notifyToast(uiText(R.string.ui_cannot_send_file) + err);
                 });
                 return;
             }
 
             activeSendFileName = "";
             activeSendPercent = -1;
-            final boolean sentOk = ok;
             mainHandler.post(() -> {
                 if (uiListener != null) {
                     uiListener.onFileSendProgress("", -1);
                 }
-                notifyToast(sentOk
-                        ? finalName + " masaüstüne gönderildi."
-                        : finalName + " gönderilemedi.");
+                if (result == Result.SAVED) {
+                    notifyToast(finalName + uiText(R.string.ui_saved_on_desktop));
+                } else if (result == Result.REJECTED) {
+                    notifyToast(finalName + uiText(R.string.ui_could_not_be_saved_on_desktop));
+                } else if (result == Result.UNCONFIRMED) {
+                    notifyToast(finalName + uiText(R.string.ui_was_not_confirmed_saved));
+                } else {
+                    notifyToast(finalName + uiText(R.string.ui_could_not_be_sent));
+                }
             });
         });
     }
@@ -1039,7 +1072,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         exportExecutor.submit(() -> {
             File source = new File(entry.getLocalPath());
             if (!source.isFile()) {
-                mainHandler.post(() -> notifyToast("Dosya önbellekte bulunamadı."));
+                mainHandler.post(() -> notifyToast(uiText(R.string.ui_file_not_found_in_cache)));
                 return;
             }
             try {
@@ -1053,7 +1086,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     ContentResolver resolver = getContentResolver();
                     Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) {
-                        throw new IllegalStateException("Downloads klasöründe dosya oluşturulamadı.");
+                        throw new IllegalStateException(uiText(R.string.ui_cannot_create_file_in_downloads));
                     }
                     try (InputStream in = new BufferedInputStream(new FileInputStream(source));
                          OutputStream out = new BufferedOutputStream(resolver.openOutputStream(uri))) {
@@ -1076,10 +1109,10 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
                 mainHandler.post(() -> {
                     markFileAsDownloaded(entry);
-                    notifyToast("İndirilenler (Downloads) klasörüne kaydedildi: " + entry.getFileName());
+                    notifyToast(uiText(R.string.ui_saved_to_downloads) + entry.getFileName());
                 });
             } catch (Exception ex) {
-                mainHandler.post(() -> notifyToast("İndirme başarısız: " + ex.getMessage()));
+                mainHandler.post(() -> notifyToast(uiText(R.string.ui_download_failed) + ex.getMessage()));
             }
         });
     }
@@ -1142,7 +1175,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         }
         lastDiscoveredHost = host;
         lastDiscoveredPort = tcpPort;
-        lastDiscoveredName = deviceName == null ? "Masaüstü" : deviceName;
+        lastDiscoveredName = deviceName == null ? uiText(R.string.ui_desktop) : deviceName;
         lastDiscoveredEpochMs = System.currentTimeMillis();
 
         if (syncClient.isConnected()) {
@@ -1162,7 +1195,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                 pendingTransport = "WIFI";
                 pendingHost = host;
                 pendingPort = tcpPort;
-                statusSubtitle = lastDiscoveredName + " (" + host + ") ile bağlantı kuruluyor...";
+                statusSubtitle = lastDiscoveredName + " (" + host + uiText(R.string.ui_connecting_149);
                 notifyStateChanged();
                 updateNotification();
                 syncClient.connect(host, tcpPort, "", savedToken);
@@ -1175,12 +1208,12 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             pendingTransport = "WIFI";
             pendingHost = host;
             pendingPort = tcpPort;
-            statusSubtitle = lastDiscoveredName + " ile bağlantı kuruluyor...";
+            statusSubtitle = lastDiscoveredName + uiText(R.string.ui_connecting_135);
             notifyStateChanged();
             updateNotification();
             syncClient.connect(host, tcpPort, "", savedToken);
         } else {
-            statusSubtitle = "Bulundu: " + lastDiscoveredName + " (" + host + ":" + tcpPort + ")";
+            statusSubtitle = uiText(R.string.ui_found) + lastDiscoveredName + " (" + host + ":" + tcpPort + ")";
             notifyStateChanged();
         }
     }
@@ -1196,7 +1229,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         this.remoteMouseEnabled = false;
         this.remoteGamepadEnabled = false;
         this.lastLatencyMs = -1.0;
-        this.statusSubtitle = "Bağlı cihaz: " + peerName + (isBt ? " (Bluetooth)" : " (arka plan aktif)");
+        this.statusSubtitle = uiText(R.string.ui_connected_device) + peerName + (isBt ? " (Bluetooth)" : uiText(R.string.ui_active_in_background));
         SharedPreferences.Editor editor = prefs.edit()
                 .putString(KEY_TOKEN, sessionToken)
                 .putString(KEY_PEER_NAME, peerName)
@@ -1221,9 +1254,10 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             pluginClient.setDesktopConnected(true);
         }
         syncClient.sendScreenControl("STATE|TOUCH|" + (isTouchAccessibilityEnabled() ? "1" : "0"));
+        syncClient.sendBatteryPercent(phoneBatteryPercent);
         notifyStateChanged();
         notifyScreenMirrorChangedUi();
-        notifyToast(peerName + (isBt ? " ile Bluetooth bağlantısı kuruldu." : " ile bağlantı kuruldu."));
+        notifyToast(peerName + (isBt ? uiText(R.string.ui_connected_via_bluetooth) : uiText(R.string.ui_connected_154)));
     }
 
     @Override
@@ -1259,10 +1293,17 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         this.remoteGamepadEnabled = false;
         this.lastLatencyMs = -1.0;
         mainHandler.removeCallbacks(latencyPingRunnable);
-        this.statusSubtitle = reason;
         String rejectedBtAddr = "BT".equals(pendingTransport) ? pendingBtAddress : "";
         String rejectedBtName = "BT".equals(pendingTransport) ? pendingBtName : "";
         boolean isRateLimitLockout = reason != null && reason.toLowerCase(Locale.ROOT).contains("çok fazla hatalı deneme");
+        // Classify the original server response before translating it for the phone.
+        if (isRateLimitLockout) {
+            java.util.regex.Matcher seconds = java.util.regex.Pattern.compile("[0-9]+").matcher(reason);
+            reason = seconds.find() ? String.format(Locale.ROOT, uiText(R.string.message_retry), seconds.group()) : uiText(R.string.message_too_many_attempts);
+        } else if ("Eşleştirme kodu veya token hatalı.".equals(reason)) {
+            reason = uiText(R.string.message_invalid_pairing);
+        }
+        this.statusSubtitle = reason;
         if (!isRateLimitLockout) {
             prefs.edit()
                     .remove(KEY_TOKEN)
@@ -1276,7 +1317,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         } else if (isRateLimitLockout) {
             notifyToast(reason);
         } else {
-            notifyToast(reason + " Lütfen QR veya yeni kod ile bağlanın.");
+            notifyToast(reason + uiText(R.string.ui_connect_via_qr_or_a_new_code));
         }
     }
 
@@ -1294,7 +1335,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         if (uiListener != null) {
             uiListener.onClipboardCopiedFromDesktop(text);
         } else {
-            updateNotificationWithMessage("Yeni pano: " + truncate(text, 45));
+            updateNotificationWithMessage(uiText(R.string.ui_new_clipboard) + truncate(text, 45));
         }
     }
 
@@ -1313,7 +1354,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             }
             final String displayName = safeFileName;
             if (totalBytes > MAX_INCOMING_FILE_BYTES) {
-                mainHandler.post(() -> notifyToast("Dosya boyutu sınırı (2 GB) aşıyor: " + displayName));
+                mainHandler.post(() -> notifyToast(uiText(R.string.ui_file_exceeds_the_2_gb_limit) + displayName));
                 return;
             }
             String mimeType = resolveMimeType(displayName);
@@ -1327,7 +1368,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     }
                 }
                 if (activeTransfers.size() >= MAX_CONCURRENT_TRANSFERS) {
-                    mainHandler.post(() -> notifyToast("Eşzamanlı dosya aktarımı sınırı aşıldı."));
+                    mainHandler.post(() -> notifyToast(uiText(R.string.ui_too_many_simultaneous_transfers)));
                     return;
                 }
                 if (!dir.exists()) {
@@ -1343,7 +1384,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                 }
             });
         } catch (Exception ex) {
-            mainHandler.post(() -> notifyToast("Dosya alınamadı: " + ex.getMessage()));
+            mainHandler.post(() -> notifyToast(uiText(R.string.ui_cannot_receive_file) + ex.getMessage()));
         }
     }
 
@@ -1359,7 +1400,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             }
             try {
                 if (session.receivedBytes + bytes.length > MAX_INCOMING_FILE_BYTES) {
-                    throw new IllegalStateException("Dosya boyutu izin verilen sınırı (2 GB) aştı.");
+                    throw new IllegalStateException(uiText(R.string.ui_file_exceeds_the_2_gb_limit_160));
                 }
                 session.outputStream.write(bytes);
                 session.receivedBytes += bytes.length;
@@ -1386,14 +1427,14 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     if (uiListener != null) {
                         uiListener.onFileProgress("", -1);
                     }
-                    notifyToast("Dosya yazma hatası: " + ex.getMessage());
+                    notifyToast(uiText(R.string.ui_file_write_error) + ex.getMessage());
                 });
             }
         }
     }
 
     @Override
-    public void onFileIncomingEnd(String fileId) {
+    public void onFileIncomingEnd(String fileId, java.util.function.Consumer<Boolean> receipt) {
         if (fileId == null) {
             return;
         }
@@ -1402,12 +1443,16 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         synchronized (transferLock) {
             session = activeTransfers.remove(fileId);
             if (session == null) {
+                receipt.accept(false);
                 return;
             }
             try {
+                if (session.totalBytes > 0 && session.receivedBytes != session.totalBytes) {
+                    throw new IllegalStateException(uiText(R.string.ui_unexpected_file_size));
+                }
                 session.outputStream.flush();
                 session.outputStream.close();
-                size = session.receivedBytes > 0 ? session.receivedBytes : session.totalBytes;
+                size = session.receivedBytes;
             } catch (Exception ex) {
                 closeQuietly(session.outputStream);
                 if (session.localFile != null && session.localFile.exists()) {
@@ -1417,8 +1462,9 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     if (uiListener != null) {
                         uiListener.onFileProgress("", -1);
                     }
-                    notifyToast("Dosya tamamlanamadı: " + ex.getMessage());
+                    notifyToast(uiText(R.string.ui_could_not_finish_file) + ex.getMessage());
                 });
+                receipt.accept(false);
                 return;
             }
         }
@@ -1441,12 +1487,13 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                 }
             }
             saveFilesToPrefs();
+            receipt.accept(true);
             if (uiListener != null) {
                 uiListener.onFileProgress("", -1);
                 uiListener.onFilesChanged();
-                uiListener.onToastMessage("Dosya geldi (İndir'e basarak Downloads'a kaydedin): " + session.fileName);
+                uiListener.onToastMessage(uiText(R.string.ui_file_received_tap_download_to_save) + session.fileName);
             } else {
-                updateNotificationWithMessage("Dosya geldi: " + session.fileName);
+                updateNotificationWithMessage(uiText(R.string.ui_file_received) + session.fileName);
             }
         });
     }
@@ -1480,8 +1527,8 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             return;
         }
         addNotificationEntry(new NotificationEntry(
-                app.isEmpty() ? (senderName == null ? "Masaüstü" : senderName) : app,
-                title.isEmpty() ? (app.isEmpty() ? "Masaüstü Bildirimi" : app) : title,
+                app.isEmpty() ? (senderName == null ? uiText(R.string.ui_desktop) : senderName) : app,
+                title.isEmpty() ? (app.isEmpty() ? uiText(R.string.ui_desktop_notification) : app) : title,
                 body,
                 "DESKTOP_NOTIFICATION",
                 NotificationEntry.SOURCE_DESKTOP,
@@ -1503,7 +1550,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         } else if (!app.isEmpty()) {
             displayTitle = app;
         } else {
-            displayTitle = senderName == null || senderName.isEmpty() ? "Masaüstü Bildirimi" : senderName;
+            displayTitle = senderName == null || senderName.isEmpty() ? uiText(R.string.ui_desktop_notification) : senderName;
         }
 
         Intent openIntent = new Intent(this, MainActivity.class);
@@ -1516,9 +1563,9 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, REMOTE_NOTIFY_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
-                .setColor(0xFF3B82F6)
+                .setSmallIcon(R.drawable.brand_silhouette)
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), com.agamen.agabridge.ui.KaroTheme.logo(this)))
+                .setColor(com.agamen.agabridge.ui.KaroTheme.accent(this))
                 .setContentTitle(displayTitle)
                 .setContentText(body.isEmpty() ? displayTitle : body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body.isEmpty() ? displayTitle : body))
@@ -1562,7 +1609,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                             + (service.isTouchAccessibilityEnabled() ? "1" : "0"));
                 } else {
                     String safeReason = (reason == null || reason.trim().isEmpty())
-                            ? "Ekran yansıtma durduruldu."
+                            ? uiText(R.string.ui_mirroring_stopped)
                             : reason.replace("|", " ").trim();
                     service.syncClient.sendScreenControl("STATE|STOPPED|" + safeReason);
                 }
@@ -1640,13 +1687,13 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        String peer = connectedPeerName.isEmpty() ? "Masaüstü" : connectedPeerName;
+        String peer = connectedPeerName.isEmpty() ? uiText(R.string.ui_desktop) : connectedPeerName;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, REMOTE_NOTIFY_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
-                .setColor(0xFF3B82F6)
-                .setContentTitle("Ekran Yansıtma İsteği")
-                .setContentText(peer + " ekranınızı görüntülemek istiyor. Onaylamak için dokunun.")
+                .setSmallIcon(R.drawable.brand_silhouette)
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), com.agamen.agabridge.ui.KaroTheme.logo(this)))
+                .setColor(com.agamen.agabridge.ui.KaroTheme.accent(this))
+                .setContentTitle(uiText(R.string.ui_screen_mirroring_request))
+                .setContentText(peer + uiText(R.string.ui_wants_to_view_your_screen_tap_to_approve))
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pending);
@@ -1826,7 +1873,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
             attemptedDiscoveredFallback = true;
             pendingHost = lastDiscoveredHost;
             pendingPort = lastDiscoveredPort;
-            statusSubtitle = lastDiscoveredName + " (" + lastDiscoveredHost + ") ile yeniden deneniyor...";
+            statusSubtitle = lastDiscoveredName + " (" + lastDiscoveredHost + uiText(R.string.ui_retrying);
             notifyStateChanged();
             updateNotification();
             syncClient.connect(lastDiscoveredHost, lastDiscoveredPort, "", savedToken);
@@ -1836,7 +1883,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         // 2. Kullanici 'Tekrar Baglan' dediyse ve bir kanal (BT <-> Wi-Fi) basarisiz olduysa diger kayitli kanali dene.
         if (userRequestedReconnect && !attemptedCrossTransportFallback && !savedToken.isEmpty() && !explicitlyDisconnected) {
             attemptedCrossTransportFallback = true;
-            String peer = prefs.getString(KEY_PEER_NAME, "Masaüstü");
+            String peer = prefs.getString(KEY_PEER_NAME, uiText(R.string.ui_desktop));
             if ("BT".equals(pendingTransport)) {
                 String fallbackHost = (!lastDiscoveredHost.isEmpty() && (System.currentTimeMillis() - lastDiscoveredEpochMs) <= 35_000L)
                         ? lastDiscoveredHost
@@ -1848,7 +1895,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     pendingTransport = "WIFI";
                     pendingHost = fallbackHost;
                     pendingPort = fallbackPort;
-                    statusSubtitle = peer + " ile Wi-Fi üzerinden deneniyor...";
+                    statusSubtitle = peer + uiText(R.string.ui_trying_wi_fi);
                     notifyStateChanged();
                     updateNotification();
                     syncClient.connect(fallbackHost, fallbackPort, "", savedToken);
@@ -2078,19 +2125,19 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "AgaBridge Arka Plan Bağlantısı",
+                    uiText(R.string.ui_agabridge_background_connection),
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Masaüstü ile pano ve dosya bağlantısını arka planda açık tutar.");
+            channel.setDescription(uiText(R.string.ui_keeps_the_clipboard_and_file_connection_active_in));
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
                 NotificationChannel remoteChannel = new NotificationChannel(
                         REMOTE_NOTIFY_CHANNEL_ID,
-                        "Masaüstü Bildirimleri",
+                        uiText(R.string.ui_desktop_notifications),
                         NotificationManager.IMPORTANCE_HIGH
                 );
-                remoteChannel.setDescription("Bilgisayardan senkronize edilen bildirimleri gösterir.");
+                remoteChannel.setDescription(uiText(R.string.ui_shows_synced_notifications_from_your_computer));
                 manager.createNotificationChannel(remoteChannel);
             }
         }
@@ -2098,9 +2145,14 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
 
     private String buildNotificationText() {
         if (isConnected()) {
-            return "Bağlı: " + connectedPeerName;
+            return uiText(R.string.ui_connected) + connectedPeerName;
         }
-        return "Masaüstü bağlantısı bekleniyor";
+        return uiText(R.string.ui_waiting_for_desktop);
+    }
+
+    public static void refreshNotificationIcon() {
+        BridgeService service = activeInstance;
+        if (service != null) service.updateNotification();
     }
 
     private void updateNotification() {
@@ -2134,9 +2186,9 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
-                .setColor(0xFF3B82F6)
+                .setSmallIcon(R.drawable.brand_silhouette)
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), com.agamen.agabridge.ui.KaroTheme.logo(this)))
+                .setColor(com.agamen.agabridge.ui.KaroTheme.accent(this))
                 .setContentTitle("AgaBridge")
                 .setContentText(contentText)
                 .setContentIntent(openPending)
@@ -2162,8 +2214,8 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
-            builder.addAction(0, "Panoyu Gönder", sendClipPending);
-            builder.addAction(0, "Bağlantıyı Kes", disconnectPending);
+            builder.addAction(0, uiText(R.string.ui_send_clipboard), sendClipPending);
+            builder.addAction(0, uiText(R.string.ui_disconnect), disconnectPending);
         } else if (hasSavedPairing()) {
             Intent reconnectIntent = new Intent(this, BridgeService.class);
             reconnectIntent.setAction(ACTION_RECONNECT);
@@ -2178,7 +2230,7 @@ public class BridgeService extends Service implements LanSyncClient.Listener, Di
                             3,
                             reconnectIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            builder.addAction(0, "Tekrar Bağlan", reconnectPending);
+            builder.addAction(0, uiText(R.string.ui_reconnect), reconnectPending);
         }
 
         return builder.build();

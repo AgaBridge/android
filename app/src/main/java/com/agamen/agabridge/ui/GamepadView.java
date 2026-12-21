@@ -1,5 +1,8 @@
 package com.agamen.agabridge.ui;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -25,6 +28,7 @@ import java.util.Map;
  * Profil tabanli, coklu dokunus destekli ve surukle-birak duzenleyicili Gamepad yuzeyi.
  */
 public class GamepadView extends View {
+    private final int themeAccent = KaroTheme.accent(getContext());
     public interface Listener {
         void onButtonChanged(String buttonName, boolean pressed);
 
@@ -153,27 +157,27 @@ public class GamepadView extends View {
         super(context, attrs, defStyleAttr);
         float density = getResources().getDisplayMetrics().density;
 
-        bgPaint.setColor(0xFF0D0D0F);
+        bgPaint.setColor(0xFF151412);
 
         zoneBgPaint.setStyle(Paint.Style.FILL);
-        zoneBgPaint.setColor(0xFF18181D);
+        zoneBgPaint.setColor(0xFF242220);
 
         zoneFillActivePaint.setStyle(Paint.Style.FILL);
-        zoneFillActivePaint.setColor(0xFF3B82F6);
+        zoneFillActivePaint.setColor(themeAccent);
 
         zoneBorderPaint.setStyle(Paint.Style.STROKE);
         zoneBorderPaint.setStrokeWidth(1.4f * density);
-        zoneBorderPaint.setColor(0xFF2E2E36);
+        zoneBorderPaint.setColor(0xFF48413A);
 
         stickBasePaint.setStyle(Paint.Style.FILL);
-        stickBasePaint.setColor(0xFF141418);
+        stickBasePaint.setColor(0xFF191816);
 
         stickKnobPaint.setStyle(Paint.Style.FILL);
-        stickKnobPaint.setColor(0xFF272730);
+        stickKnobPaint.setColor(0xFF35312D);
 
         lookAreaPaint.setStyle(Paint.Style.STROKE);
         lookAreaPaint.setStrokeWidth(1.2f * density);
-        lookAreaPaint.setColor(0x44A1A1AA);
+        lookAreaPaint.setColor(0x44D0C5BB);
         lookAreaPaint.setPathEffect(new DashPathEffect(new float[]{8f * density, 6f * density}, 0f));
 
         editGridPaint.setStyle(Paint.Style.FILL);
@@ -186,31 +190,31 @@ public class GamepadView extends View {
 
         editSelectPaint.setStyle(Paint.Style.STROKE);
         editSelectPaint.setStrokeWidth(2.4f * density);
-        editSelectPaint.setColor(0xFF3B82F6);
+        editSelectPaint.setColor(themeAccent);
 
         editGlowPaint.setStyle(Paint.Style.FILL);
-        editGlowPaint.setColor(0x2A3B82F6);
+        editGlowPaint.setColor(((themeAccent & 0x00FFFFFF) | 0x2A000000));
 
         editBadgeBgPaint.setStyle(Paint.Style.FILL);
-        editBadgeBgPaint.setColor(0xE6161619);
+        editBadgeBgPaint.setColor(0xE6242220);
 
         editBadgeTextPaint.setTextAlign(Paint.Align.CENTER);
         editBadgeTextPaint.setTextSize(10.5f * density);
         editBadgeTextPaint.setFakeBoldText(true);
-        editBadgeTextPaint.setColor(0xFFF4F4F5);
+        editBadgeTextPaint.setColor(0xFFFFF9F3);
 
         labelPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setTextSize(12.5f * density);
         labelPaint.setFakeBoldText(true);
-        labelPaint.setColor(0xFFF4F4F5);
+        labelPaint.setColor(0xFFFFF9F3);
 
         subLabelPaint.setTextAlign(Paint.Align.CENTER);
         subLabelPaint.setTextSize(10f * density);
-        subLabelPaint.setColor(0xFFA1A1AA);
+        subLabelPaint.setColor(0xFFD0C5BB);
 
         lockTextPaint.setTextAlign(Paint.Align.CENTER);
         lockTextPaint.setTextSize(13f * density);
-        lockTextPaint.setColor(0xFFF59E0B);
+        lockTextPaint.setColor(0xFFFFB47C);
 
         rebuildElements(getWidth(), getHeight());
     }
@@ -800,9 +804,9 @@ public class GamepadView extends View {
             }
             boolean alignCenterX = selectedEditElement != null && Math.abs(selectedEditElement.normX - 0.5f) < 0.015f;
             boolean alignCenterY = selectedEditElement != null && Math.abs(selectedEditElement.normY - 0.5f) < 0.015f;
-            editGuidePaint.setColor(alignCenterX ? 0xAA3B82F6 : 0x26FFFFFF);
+            editGuidePaint.setColor(alignCenterX ? ((themeAccent & 0x00FFFFFF) | 0xAA000000) : 0x26FFFFFF);
             canvas.drawLine(w * 0.5f, 0f, w * 0.5f, h, editGuidePaint);
-            editGuidePaint.setColor(alignCenterY ? 0xAA3B82F6 : 0x26FFFFFF);
+            editGuidePaint.setColor(alignCenterY ? ((themeAccent & 0x00FFFFFF) | 0xAA000000) : 0x26FFFFFF);
             canvas.drawLine(0f, h * 0.5f, w, h * 0.5f, editGuidePaint);
         }
 
@@ -812,7 +816,7 @@ public class GamepadView extends View {
                 lookAreaPaint.setAlpha(Math.round((editMode ? 120 : 65) * alphaScale));
                 canvas.drawRoundRect(el.rect, 18f * density, 18f * density, lookAreaPaint);
                 subLabelPaint.setAlpha(Math.round(140 * alphaScale));
-                canvas.drawText("KAMERA ALANI (sürükle)", el.centerX, el.centerY + 4f * density, subLabelPaint);
+                canvas.drawText(uiText(R.string.ui_camera_area_drag), el.centerX, el.centerY + 4f * density, subLabelPaint);
                 if (editMode && el.source == selectedEditElement) {
                     drawSelectionHighlight(canvas, el, density);
                 }
@@ -846,7 +850,7 @@ public class GamepadView extends View {
         }
 
         if (editMode && selectedEditElement == null) {
-            String hint = "Bir öğeye dokunun, sürükleyin veya üstten + Ekle seçin";
+            String hint = uiText(R.string.ui_tap_or_drag_an_item_or_choose_add);
             float textW = editBadgeTextPaint.measureText(hint);
             float bw = textW + 24f * density;
             float bh = 26f * density;
@@ -854,13 +858,13 @@ public class GamepadView extends View {
             float cy = h - 22f * density;
             RectF pill = new RectF(cx - bw * 0.5f, cy - bh * 0.5f, cx + bw * 0.5f, cy + bh * 0.5f);
             canvas.drawRoundRect(pill, 13f * density, 13f * density, editBadgeBgPaint);
-            zoneBorderPaint.setColor(0xFF2C2C32);
+            zoneBorderPaint.setColor(0xFF48413A);
             canvas.drawRoundRect(pill, 13f * density, 13f * density, zoneBorderPaint);
-            editBadgeTextPaint.setColor(0xFFA1A1AA);
+            editBadgeTextPaint.setColor(0xFFD0C5BB);
             float ty = cy - ((editBadgeTextPaint.descent() + editBadgeTextPaint.ascent()) * 0.5f);
             canvas.drawText(hint, cx, ty, editBadgeTextPaint);
         } else if (!interactive && !editMode) {
-            canvas.drawText("Masaüstünden Oyun Kolu iznini açın", w * 0.5f, h * 0.5f, lockTextPaint);
+            canvas.drawText(uiText(R.string.ui_enable_gamepad_on_your_computer), w * 0.5f, h * 0.5f, lockTextPaint);
         }
     }
 
@@ -884,13 +888,13 @@ public class GamepadView extends View {
         RectF badgeRect = new RectF(bx - bw * 0.5f, by - bh * 0.5f, bx + bw * 0.5f, by + bh * 0.5f);
         canvas.drawRoundRect(badgeRect, 9f * density, 9f * density, editBadgeBgPaint);
         canvas.drawRoundRect(badgeRect, 9f * density, 9f * density, editSelectPaint);
-        editBadgeTextPaint.setColor(0xFFF4F4F5);
+        editBadgeTextPaint.setColor(0xFFFFF9F3);
         float ty = by - ((editBadgeTextPaint.descent() + editBadgeTextPaint.ascent()) * 0.5f);
         canvas.drawText(badge, bx, ty, editBadgeTextPaint);
     }
 
     private void drawStick(Canvas canvas, RenderedElement stick, float alphaScale, float density) {
-        int accent = stick.source.colorHex != 0 ? stick.source.colorHex : 0xFF3B82F6;
+        int accent = controlColor(stick.source.colorHex);
         stickBasePaint.setAlpha(Math.round(255 * alphaScale));
         zoneBorderPaint.setColor(stick.activeCount > 0 ? accent : withAlpha(accent, Math.round(95 * alphaScale)));
         canvas.drawCircle(stick.centerX, stick.centerY, stick.radius, stickBasePaint);
@@ -899,7 +903,7 @@ public class GamepadView extends View {
         float knobR = stick.radius * 0.44f;
         float offsetX = (stick.axisX / 32767f) * (stick.radius - knobR * 0.65f);
         float offsetY = (stick.axisY / 32767f) * (stick.radius - knobR * 0.65f);
-        stickKnobPaint.setColor(stick.activeCount > 0 ? accent : 0xFF272730);
+        stickKnobPaint.setColor(stick.activeCount > 0 ? accent : 0xFF35312D);
         stickKnobPaint.setAlpha(Math.round(255 * alphaScale));
         canvas.drawCircle(stick.centerX + offsetX, stick.centerY + offsetY, knobR, stickKnobPaint);
 
@@ -910,7 +914,7 @@ public class GamepadView extends View {
     private void drawDpad(Canvas canvas, RenderedElement dpad, float alphaScale, float density) {
         float r = dpad.radius;
         float arm = r * 0.36f;
-        int accent = dpad.source.colorHex != 0 ? dpad.source.colorHex : 0xFF3B82F6;
+        int accent = controlColor(dpad.source.colorHex);
         drawDpadArm(canvas, dpad.centerX - arm, dpad.centerY - r, dpad.centerX + arm, dpad.centerY - arm * 0.7f, dpad.hatY < 0, accent, alphaScale, density);
         drawDpadArm(canvas, dpad.centerX - arm, dpad.centerY + arm * 0.7f, dpad.centerX + arm, dpad.centerY + r, dpad.hatY > 0, accent, alphaScale, density);
         drawDpadArm(canvas, dpad.centerX - r, dpad.centerY - arm, dpad.centerX - arm * 0.7f, dpad.centerY + arm, dpad.hatX < 0, accent, alphaScale, density);
@@ -940,9 +944,13 @@ public class GamepadView extends View {
         canvas.drawRoundRect(r, 8f * density, 8f * density, zoneBorderPaint);
     }
 
+    private int controlColor(int original) {
+        return original == 0 || (profile.isBuiltIn() && original == 0xFF3B82F6) ? themeAccent : original;
+    }
+
     private void drawButton(Canvas canvas, RenderedElement el, float alphaScale, float density) {
         boolean active = el.activeCount > 0;
-        int accent = el.source.colorHex;
+        int accent = controlColor(el.source.colorHex);
         if (active) {
             zoneFillActivePaint.setColor(withAlpha(accent, 200));
         }
@@ -958,6 +966,8 @@ public class GamepadView extends View {
             canvas.drawRoundRect(el.rect, corner, corner, zoneBorderPaint);
         }
 
+        labelPaint.setColor(active && android.graphics.Color.luminance(accent) > .45f
+                ? 0xFF291A11 : 0xFFFFF9F3);
         labelPaint.setAlpha(Math.round(255 * alphaScale));
         float textY = el.centerY - ((labelPaint.descent() + labelPaint.ascent()) * 0.5f);
         canvas.drawText(el.source.label, el.centerX, textY, labelPaint);

@@ -1,5 +1,7 @@
 package com.agamen.agabridge;
 
+import static com.agamen.brand.Language.uiText;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -23,6 +25,10 @@ import java.util.Map;
  * Dikey modda sabitlenen, merkezde genis tarama alanli ve yuksek duyarlilikli ozel QR tarama ekrani.
  */
 public class QrScanActivity extends AppCompatActivity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.agamen.brand.Language.wrap(base));
+    }
+
     public static final String EXTRA_QR_RESULT = "qr_result";
 
     private DecoratedBarcodeView barcodeView;
@@ -33,6 +39,7 @@ public class QrScanActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.agamen.agabridge.ui.KaroTheme.apply(this);
         setContentView(R.layout.activity_qr_scan);
 
         barcodeView = findViewById(R.id.barcodeScannerView);
@@ -93,10 +100,10 @@ public class QrScanActivity extends AppCompatActivity {
             torchOn = !torchOn;
             if (torchOn) {
                 barcodeView.setTorchOn();
-                btnToggleTorch.setText("Flaşı Kapat");
+                btnToggleTorch.setText(uiText(R.string.ui_flash_off));
             } else {
                 barcodeView.setTorchOff();
-                btnToggleTorch.setText("Flaşı Aç");
+                btnToggleTorch.setText(uiText(R.string.ui_flash_on));
             }
         });
     }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout style="@style/KaroRow">
+        <LinearLayout android:id="@+id/btnHomeQuickFiles" style="@style/KaroTile">
+            <ImageView style="@style/KaroArt" android:src="@drawable/karo_files" />
+            <TextView style="@style/KaroLabel" android:id="@+id/quickFileTitle" android:text="@string/ui_files" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/btnHomeQuickClip" style="@style/KaroTile" android:layout_marginStart="10dp">
+            <ImageView style="@style/KaroArt" android:src="@drawable/karo_clip" />
+            <TextView style="@style/KaroLabel" android:text="@string/ui_clipboard" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/KaroRow">
+        <LinearLayout android:id="@+id/btnHomeQuickScreen" style="@style/KaroTile">
+            <ImageView style="@style/KaroArt" android:src="@drawable/karo_screen" />
+            <TextView style="@style/KaroLabel" android:text="@string/ui_screen_mirroring_392" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/btnHomeQuickMouse" style="@style/KaroTile" android:layout_marginStart="10dp">
+            <ImageView style="@style/KaroArt" android:src="@drawable/karo_mouse" />
+            <TextView style="@style/KaroLabel" android:text="@string/ui_remote_mouse_393" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/KaroRow">
+        <LinearLayout android:id="@+id/btnHomeQuickGamepad" style="@style/KaroTile">
+            <ImageView style="@style/KaroArt" android:src="@drawable/karo_game" />
+            <TextView style="@style/KaroLabel" android:text="@string/ui_gamepad_394" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/btnHomeQuickMedia" style="@style/KaroTile" android:layout_marginStart="10dp">
+            <ImageView style="@style/KaroArt" android:id="@+id/quickMediaArt" android:padding="3dp" android:visibility="gone" />
+            <com.agamen.agabridge.ui.MediaWaveView android:id="@+id/quickWave" style="@style/KaroArt" />
+            <TextView style="@style/KaroLabel" android:id="@+id/quickMediaTitle" android:maxLines="1" android:ellipsize="end" android:text="@string/ui_media" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/KaroRow">
+        <LinearLayout android:id="@+id/btnHomeQuickNotifs" style="@style/KaroShortcut">
+            <ImageView style="@style/KaroArt" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginBottom="0dp" android:src="@drawable/karo_alerts" />
+            <TextView android:id="@+id/quickNotifTitle" style="@style/KaroLabel" android:layout_marginStart="5dp" android:textSize="13sp" android:text="@string/ui_notifications" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/btnHomeQuickSettings" style="@style/KaroShortcut" android:layout_marginStart="10dp">
+            <ImageView style="@style/KaroArt" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginBottom="0dp" android:src="@drawable/karo_tune" />
+            <TextView style="@style/KaroLabel" android:layout_marginStart="5dp" android:textSize="13sp" android:text="@string/ui_settings" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

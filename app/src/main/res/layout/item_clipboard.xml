@@ -20,7 +20,7 @@
         android:paddingTop="2dp"
         android:paddingRight="7dp"
         android:paddingBottom="2dp"
-        android:text="Masaüstü"
+        android:text="@string/ui_desktop"
         android:textColor="@color/badge_desktop_fg"
         android:textSize="10sp"
         android:textStyle="bold" />
@@ -55,8 +55,8 @@
         android:paddingTop="4dp"
         android:paddingRight="2dp"
         android:paddingBottom="4dp"
-        android:text="Kopyala"
-        android:textColor="@color/accent_blue"
+        android:text="@string/ui_copy"
+        android:textColor="?attr/colorPrimary"
         android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

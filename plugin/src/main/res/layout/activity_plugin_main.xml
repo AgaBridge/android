@@ -20,16 +20,21 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="AgaBridge Eklenti"
+            android:id="@+id/pluginTitle"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:text="@string/ui_agabridge_plugin"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <include layout="@layout/language_picker" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="İsteğe bağlı uzaktan dokunma, bildirim/arama aktarımı ve telefon medya senkronizasyonu eklentisi."
+            android:text="@string/ui_optional_plugin_for_remote_touch_notifications_cal"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -45,7 +50,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AgaBridge Ana Uygulama"
+                android:text="@string/ui_agabridge_main_app"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -55,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="Kontrol ediliyor..."
+                android:text="@string/ui_checking"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -67,7 +72,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="42dp"
-                android:text="Uygulamayı Aç"
+                android:text="@string/ui_open_app"
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
@@ -87,7 +92,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Uzaktan Dokunma (Erişilebilirlik)"
+                android:text="@string/ui_remote_touch_accessibility"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -97,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="Bilgisayardan ekran yansıtma üzerine tıklamak ve yazmak için açın."
+                android:text="@string/ui_enable_to_click_and_type_on_your_mirrored_screen"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -109,7 +114,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="42dp"
-                android:text="İzni Aç"
+                android:text="@string/ui_allow_access"
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
@@ -131,7 +136,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Bildirim ve Medya Erişimi"
+                android:text="@string/ui_notification_and_media_access"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -141,7 +146,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="WhatsApp/SMS bildirimleri ve telefonda çalan müziği bilgisayara aktarır."
+                android:text="@string/ui_forward_whatsapp_sms_and_phone_media_to_your_compu"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -153,7 +158,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="42dp"
-                android:text="İzni Aç"
+                android:text="@string/ui_allow_access"
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
@@ -175,7 +180,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gelen Arama ve Arayan Bilgisi"
+                android:text="@string/ui_incoming_calls_and_caller_id"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -185,7 +190,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="Gelen ve cevapsız aramaları arayan ismiyle bilgisayara iletir."
+                android:text="@string/ui_show_incoming_and_missed_calls_with_caller_names_o"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -197,7 +202,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="42dp"
-                android:text="İzin Ver"
+                android:text="@string/ui_allow"
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
@@ -213,7 +218,7 @@
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_input"
             android:padding="14dp"
-            android:text="Not: Android 13 ve üzerinde Erişilebilirlik veya Bildirim Erişimi kilitli görünürse, telefonun Ayarlar > Uygulamalar > AgaBridge Eklenti ekranında sağ üstteki üç noktadan 'Kısıtlı ayarlara izin ver' seçeneğini bir kez açmanız gerekir."
+            android:text="@string/ui_on_android_13_or_later_if_access_is_restricted_go"
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
     </LinearLayout>

@@ -19,7 +19,7 @@
         android:paddingTop="2dp"
         android:paddingRight="7dp"
         android:paddingBottom="2dp"
-        android:text="Dosya"
+        android:text="@string/ui_file"
         android:textColor="@color/badge_desktop_fg"
         android:textSize="10sp"
         android:textStyle="bold" />
@@ -54,8 +54,8 @@
         android:paddingTop="4dp"
         android:paddingRight="2dp"
         android:paddingBottom="4dp"
-        android:text="İndir"
-        android:textColor="@color/accent_blue"
+        android:text="@string/ui_download"
+        android:textColor="?attr/colorPrimary"
         android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

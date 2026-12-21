@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:saveEnabled="false" android:paddingStart="20dp" android:paddingEnd="10dp"
+    android:paddingTop="10dp" android:paddingBottom="10dp" android:minHeight="104dp"
+    android:background="@drawable/bg_karo_pair" android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/karoHeading" style="@style/KaroLabel"
+            android:textColor="@color/karo_ink" android:textSize="23sp" android:textStyle="bold" />
+        <TextView android:id="@+id/karoSubtitle" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textSize="13sp" android:textColor="@color/karo_ink" />
+    </LinearLayout>
+    <ImageView android:id="@+id/karoHeadingArt" android:layout_width="98dp"
+        android:layout_height="80dp" android:importantForAccessibility="no" />
+</LinearLayout>

@@ -1,5 +1,7 @@
 package com.agamen.agabridge;
 
+import static com.agamen.brand.Language.uiText;
+
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -16,6 +18,10 @@ import com.agamen.agabridge.service.BridgeService;
  * Android 10+ pano erisim kisitlamasini asarak panoyu BridgeService'e ileten seffaf aktivite.
  */
 public class ClipboardTrampolineActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.agamen.brand.Language.wrap(base));
+    }
+
     private boolean handled = false;
 
     @Override
@@ -46,18 +52,18 @@ public class ClipboardTrampolineActivity extends Activity {
     private void readAndSendClipboard() {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null || !clipboard.hasPrimaryClip()) {
-            Toast.makeText(this, "Telefon panosu şu an boş.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, uiText(R.string.ui_phone_clipboard_is_empty), Toast.LENGTH_SHORT).show();
             return;
         }
         ClipData clip = clipboard.getPrimaryClip();
         if (clip == null || clip.getItemCount() == 0) {
-            Toast.makeText(this, "Panoda gönderilecek metin yok.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, uiText(R.string.ui_no_clipboard_text_to_send), Toast.LENGTH_SHORT).show();
             return;
         }
         CharSequence seq = clip.getItemAt(0).coerceToText(this);
         String text = seq == null ? "" : seq.toString().trim();
         if (text.isEmpty()) {
-            Toast.makeText(this, "Telefon panosu boş.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, uiText(R.string.ui_phone_clipboard_is_empty_2), Toast.LENGTH_SHORT).show();
             return;
         }
 

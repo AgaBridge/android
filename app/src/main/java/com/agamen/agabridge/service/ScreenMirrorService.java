@@ -1,5 +1,7 @@
 package com.agamen.agabridge.service;
 
+import static com.agamen.brand.Language.uiText;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -78,7 +80,7 @@ public class ScreenMirrorService extends Service {
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final Object resourceLock = new Object();
     private volatile boolean resizePending = false;
-    private volatile String stopReason = "Ekran yansıtma durduruldu.";
+    private volatile String stopReason = uiText(R.string.ui_mirroring_stopped);
 
     private volatile MediaProjection mediaProjection;
     private volatile VirtualDisplay virtualDisplay;
@@ -96,7 +98,7 @@ public class ScreenMirrorService extends Service {
     private final MediaProjection.Callback projectionCallback = new MediaProjection.Callback() {
         @Override
         public void onStop() {
-            stopWithReason("Ekran paylaşımı sistem tarafından durduruldu.");
+            stopWithReason(uiText(R.string.ui_screen_sharing_stopped_by_the_system));
         }
     };
 
@@ -120,6 +122,15 @@ public class ScreenMirrorService extends Service {
             }
         }
     };
+
+    public static void refreshNotificationIcon() {
+        ScreenMirrorService service = activeInstance;
+        if (service == null || !service.running.get()) return;
+        NotificationManager manager = service.getSystemService(NotificationManager.class);
+        if (manager != null && manager.areNotificationsEnabled()) {
+            manager.notify(MIRROR_NOTIF_ID, service.buildMirrorNotification());
+        }
+    }
 
     public static boolean isStreaming() {
         ScreenMirrorService s = activeInstance;
@@ -152,7 +163,7 @@ public class ScreenMirrorService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) {
-            stopWithReason("Ekran yansıtma durduruldu.");
+            stopWithReason(uiText(R.string.ui_mirroring_stopped));
             return START_NOT_STICKY;
         }
         if (ACTION_REQUEST_KEYFRAME.equals(action)) {
@@ -173,7 +184,7 @@ public class ScreenMirrorService extends Service {
                 startForeground(MIRROR_NOTIF_ID, notif);
             }
         } catch (Exception ex) {
-            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, "Ekran paylaşımı ön plan servisi başlatılamadı.");
+            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, uiText(R.string.ui_cannot_start_screen_sharing_service));
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -195,7 +206,7 @@ public class ScreenMirrorService extends Service {
 
         if (resultData == null || host == null || host.isEmpty() || authProof == null
                 || aesKey == null || ivPrefix == null || streamNonce == null || streamNonce.isEmpty()) {
-            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, "Ekran paylaşımı başlatılamadı.");
+            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, uiText(R.string.ui_cannot_start_screen_sharing));
             stopForegroundCompat();
             stopSelf();
             return START_NOT_STICKY;
@@ -205,7 +216,7 @@ public class ScreenMirrorService extends Service {
 
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         if (mpm == null) {
-            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, "MediaProjection desteklenmiyor.");
+            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, uiText(R.string.ui_mediaprojection_unavailable));
             stopForegroundCompat();
             stopSelf();
             return START_NOT_STICKY;
@@ -217,7 +228,7 @@ public class ScreenMirrorService extends Service {
             mediaProjection = null;
         }
         if (mediaProjection == null) {
-            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, "Ekran paylaşımı izni alınamadı.");
+            BridgeService.notifyScreenMirrorStateChanged(false, 0, 0, uiText(R.string.ui_screen_sharing_permission_denied));
             stopForegroundCompat();
             stopSelf();
             return START_NOT_STICKY;
@@ -227,7 +238,7 @@ public class ScreenMirrorService extends Service {
         registerDisplayListener();
 
         running.set(true);
-        stopReason = "Ekran yansıtma durduruldu.";
+        stopReason = uiText(R.string.ui_mirroring_stopped);
         workerThread = new Thread(
                 () -> streamLoop(host, port, authProof, aesKey, ivPrefix, streamNonce),
                 "agabridge-screen-encoder"
@@ -306,7 +317,7 @@ public class ScreenMirrorService extends Service {
 
             String reply = readAsciiLine(sock);
             if (!"OK".equals(reply)) {
-                throw new IOException("Masaüstü video akışını reddetti.");
+                throw new IOException(uiText(R.string.ui_computer_rejected_the_video_stream));
             }
             sock.setSoTimeout(0);
 
@@ -392,7 +403,7 @@ public class ScreenMirrorService extends Service {
             }
         } catch (Exception ex) {
             if (running.get()) {
-                stopReason = "Ekran akışı kesildi: " + (ex.getMessage() != null ? ex.getMessage() : "Bağlantı hatası");
+                stopReason = uiText(R.string.ui_screen_stream_interrupted) + (ex.getMessage() != null ? ex.getMessage() : uiText(R.string.ui_connection_error));
             }
         } finally {
             running.set(false);
@@ -715,10 +726,10 @@ public class ScreenMirrorService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     MIRROR_CHANNEL_ID,
-                    "AgaBridge Ekran Yansıtma",
+                    uiText(R.string.ui_agabridge_screen_mirroring),
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Telefon ekranı bilgisayara şifreli olarak aktarılırken gösterilir.");
+            channel.setDescription(uiText(R.string.ui_shown_while_sharing_your_encrypted_phone_screen));
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -746,15 +757,15 @@ public class ScreenMirrorService extends Service {
         );
 
         return new NotificationCompat.Builder(this, MIRROR_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_agabridge)
-                .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_notification_logo))
-                .setColor(0xFF3B82F6)
-                .setContentTitle("AgaBridge Ekran Yansıtma")
-                .setContentText("Telefon ekranı bilgisayara şifreli aktarılıyor")
+                .setSmallIcon(R.drawable.brand_silhouette)
+                .setLargeIcon(BitmapFactory.decodeResource(getResources(), com.agamen.agabridge.ui.KaroTheme.logo(this)))
+                .setColor(com.agamen.agabridge.ui.KaroTheme.accent(this))
+                .setContentTitle(uiText(R.string.ui_agabridge_screen_mirroring))
+                .setContentText(uiText(R.string.ui_sharing_your_encrypted_screen_with_your_computer))
                 .setContentIntent(openPending)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .addAction(0, "Durdur", stopPending)
+                .addAction(0, uiText(R.string.ui_stop), stopPending)
                 .build();
     }
 

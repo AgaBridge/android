@@ -21,17 +21,17 @@
             android:orientation="horizontal"
             android:paddingLeft="12dp"
             android:paddingTop="12dp"
-            android:paddingRight="18dp"
+            android:paddingRight="10dp"
             android:paddingBottom="10dp">
 
-            <ImageButton
-                android:id="@+id/btnMenu"
+            <ImageView
+                android:id="@+id/karoBrand"
                 android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_height="44dp"
+                android:padding="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menü"
-                android:padding="8dp"
-                android:src="@drawable/ic_menu" />
+                android:contentDescription="@string/ui_home_326"
+                android:src="@drawable/brand_peach" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -44,6 +44,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="AgaBridge"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="13sp" app:autoSizeMaxTextSize="20sp" app:autoSizeStepGranularity="1sp"
+                    android:maxLines="1" android:ellipsize="end"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -54,7 +56,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Bağlantı"
+                    android:text="@string/ui_connection"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -83,15 +85,24 @@
                 android:background="@drawable/bg_pill_waiting"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:maxWidth="150dp"
+                android:maxWidth="110dp"
                 android:paddingLeft="12dp"
                 android:paddingTop="5dp"
                 android:paddingRight="12dp"
                 android:paddingBottom="5dp"
-                android:text="Bağlı değil"
+                android:text="@string/ui_disconnected"
                 android:textColor="@color/status_amber"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+            <ImageButton
+                android:id="@+id/btnMenu"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ui_menu"
+                android:padding="8dp"
+                android:src="@drawable/ic_menu" />
+
         </LinearLayout>
 
         <FrameLayout
@@ -115,18 +126,22 @@
                     android:paddingRight="18dp"
                     android:paddingBottom="18dp">
 
+                    <include layout="@layout/karo_pair" />
+
                     <LinearLayout
                         android:id="@+id/cardConnectionPanel"
+                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_karo"
                         android:orientation="vertical"
                         android:padding="18dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Masaüstü Bağlantısı"
+                            android:text="@string/ui_desktop_connection"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -136,26 +151,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="QR kod okutun, Bluetooth ile bağlanın veya IP ve kod girin."
+                            android:text="@string/ui_scan_a_qr_code_use_bluetooth_or_enter_an_ip_addres"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnScanQr"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:minHeight="46dp"
-                            android:paddingLeft="14dp"
-                            android:paddingRight="14dp"
-                            android:text="QR Kod Tara"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            app:backgroundTint="@color/accent_blue"
-                            app:cornerRadius="12dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -173,12 +171,12 @@
                                 android:minHeight="44dp"
                                 android:paddingLeft="10dp"
                                 android:paddingRight="10dp"
-                                android:text="Bluetooth ile Bağlan"
+                                android:text="@string/ui_connect_via_bluetooth"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 app:backgroundTint="@color/bg_input"
-                                app:cornerRadius="12dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/border_subtle"
                                 app:strokeWidth="1dp" />
 
@@ -192,13 +190,13 @@
                                 android:minHeight="44dp"
                                 android:paddingLeft="12dp"
                                 android:paddingRight="12dp"
-                                android:text="Tekrar Bağlan"
+                                android:text="@string/ui_reconnect"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:visibility="gone"
                                 app:backgroundTint="@color/bg_card"
-                                app:cornerRadius="12dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/border_subtle"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
@@ -211,13 +209,13 @@
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minHeight="42dp"
-                            android:text="Bağlantıyı İptal Et"
+                            android:text="@string/ui_cancel_connection"
                             android:textAllCaps="false"
                             android:textColor="@color/status_amber"
                             android:textSize="13sp"
                             android:visibility="gone"
                             app:backgroundTint="@color/bg_input"
-                            app:cornerRadius="12dp"
+                            app:cornerRadius="22dp"
                             app:strokeColor="@color/status_amber"
                             app:strokeWidth="1dp" />
 
@@ -229,12 +227,12 @@
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minHeight="44dp"
-                            android:text="Bağlantıyı Kes"
+                            android:text="@string/ui_disconnect"
                             android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/karo_ink"
                             android:visibility="gone"
                             app:backgroundTint="@color/status_red"
-                            app:cornerRadius="12dp" />
+                            app:cornerRadius="22dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -248,7 +246,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="2"
                                 android:background="@drawable/bg_input"
-                                android:hint="IP (ör. 192.168.1.10)"
+                                android:hint="@string/ui_ip_e_g_192_168_1_10"
                                 android:inputType="text"
                                 android:padding="11dp"
                                 android:textColor="@color/text_primary"
@@ -285,7 +283,7 @@
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_input"
                                 android:digits="0123456789-"
-                                android:hint="Eşleştirme Kodu (ör. 482-910)"
+                                android:hint="@string/ui_pairing_code_e_g_482_910"
                                 android:inputType="number"
                                 android:maxLength="7"
                                 android:padding="11dp"
@@ -303,12 +301,12 @@
                                 android:minHeight="44dp"
                                 android:paddingLeft="14dp"
                                 android:paddingRight="14dp"
-                                android:text="Bağlan"
+                                android:text="@string/ui_connect"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 app:backgroundTint="@color/bg_card"
-                                app:cornerRadius="12dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/border_subtle"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
@@ -319,7 +317,7 @@
                         android:id="@+id/cardHomeConnectedBar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_karo_pair"
                         android:orientation="vertical"
                         android:padding="16dp"
                         android:visibility="gone">
@@ -330,11 +328,11 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <View
-                                android:layout_width="8dp"
-                                android:layout_height="8dp"
+                            <ImageView
+                                android:layout_width="72dp"
+                                android:layout_height="62dp"
                                 android:layout_marginEnd="10dp"
-                                android:background="@drawable/bg_pill_connected" />
+                                android:src="@drawable/karo_screen" android:importantForAccessibility="no" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -348,9 +346,9 @@
                                     android:layout_height="wrap_content"
                                     android:ellipsize="end"
                                     android:maxLines="1"
-                                    android:text="Masaüstü"
-                                    android:textColor="@color/text_primary"
-                                    android:textSize="16sp"
+                                    android:text="@string/ui_desktop"
+                                    android:textColor="@color/karo_ink"
+                                    android:textSize="21sp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -360,8 +358,8 @@
                                     android:layout_marginTop="2dp"
                                     android:ellipsize="end"
                                     android:maxLines="1"
-                                    android:text="AES-256 Şifreli · Wi-Fi"
-                                    android:textColor="@color/status_green"
+                                    android:text="@string/ui_aes_256_encrypted_wi_fi"
+                                    android:textColor="@color/karo_ink"
                                     android:textSize="11sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -382,12 +380,12 @@
                                 android:minHeight="44dp"
                                 android:paddingLeft="14dp"
                                 android:paddingRight="14dp"
-                                android:text="Panoyu Gönder"
+                                android:text="@string/ui_send_clipboard"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
-                                app:backgroundTint="@color/accent_blue"
-                                app:cornerRadius="12dp" />
+                                app:backgroundTint="@color/karo_ink"
+                                app:cornerRadius="22dp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnHomeDisconnect"
@@ -399,267 +397,18 @@
                                 android:minHeight="44dp"
                                 android:paddingLeft="16dp"
                                 android:paddingRight="16dp"
-                                android:text="Kes"
+                                android:text="@string/ui_disconnect_334"
                                 android:textAllCaps="false"
                                 android:textColor="@color/status_red"
                                 android:textSize="13sp"
                                 app:backgroundTint="@color/bg_input"
-                                app:cornerRadius="12dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/status_red"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- BENTO 2x2 İKONLU HIZLI KONTROL KAROLARI -->
-                    <LinearLayout
-                        android:id="@+id/gridHomeQuickTiles"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:id="@+id/btnHomeQuickScreen"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="6dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackground"
-                                android:gravity="center_vertical"
-                                android:minHeight="74dp"
-                                android:orientation="horizontal"
-                                android:padding="13dp">
-
-                                <FrameLayout
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/bg_media_circle">
-
-                                    <ImageView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:layout_gravity="center"
-                                        android:contentDescription="Ekran Yansıt"
-                                        android:src="@drawable/ic_screen"
-                                        app:tint="@color/accent_blue" />
-                                </FrameLayout>
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Ekran Yansıt"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="13.5sp"
-                                        android:textStyle="bold" />
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="H.264 Canlı"
-                                        android:textColor="@color/text_muted"
-                                        android:textSize="11sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:id="@+id/btnHomeQuickMouse"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackground"
-                                android:gravity="center_vertical"
-                                android:minHeight="74dp"
-                                android:orientation="horizontal"
-                                android:padding="13dp">
-
-                                <FrameLayout
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/bg_media_circle">
-
-                                    <ImageView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:layout_gravity="center"
-                                        android:contentDescription="Uzak Fare"
-                                        android:src="@drawable/ic_mouse"
-                                        app:tint="#A78BFA" />
-                                </FrameLayout>
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Uzak Fare"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="13.5sp"
-                                        android:textStyle="bold" />
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Touchpad &amp; Klavye"
-                                        android:textColor="@color/text_muted"
-                                        android:textSize="11sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:id="@+id/btnHomeQuickGamepad"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="6dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackground"
-                                android:gravity="center_vertical"
-                                android:minHeight="74dp"
-                                android:orientation="horizontal"
-                                android:padding="13dp">
-
-                                <FrameLayout
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/bg_media_circle">
-
-                                    <ImageView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:layout_gravity="center"
-                                        android:contentDescription="Oyun Kolu"
-                                        android:src="@drawable/ic_gamepad"
-                                        app:tint="@color/status_amber" />
-                                </FrameLayout>
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Oyun Kolu"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="13.5sp"
-                                        android:textStyle="bold" />
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Sanal Xbox 360"
-                                        android:textColor="@color/text_muted"
-                                        android:textSize="11sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:id="@+id/btnHomeQuickFiles"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackground"
-                                android:gravity="center_vertical"
-                                android:minHeight="74dp"
-                                android:orientation="horizontal"
-                                android:padding="13dp">
-
-                                <FrameLayout
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/bg_media_circle">
-
-                                    <ImageView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:layout_gravity="center"
-                                        android:contentDescription="Dosyalar"
-                                        android:src="@drawable/ic_folder"
-                                        app:tint="@color/status_green" />
-                                </FrameLayout>
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Dosyalar"
-                                        android:textColor="@color/text_primary"
-                                        android:textSize="13.5sp"
-                                        android:textStyle="bold" />
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:ellipsize="end"
-                                        android:maxLines="1"
-                                        android:text="Gönder &amp; Al"
-                                        android:textColor="@color/text_muted"
-                                        android:textSize="11sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
+                    <include layout="@layout/karo_home" />
 
                     <!-- HERO ÇALAN MEDYA KARTI -->
                     <LinearLayout
@@ -667,7 +416,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_karo"
                         android:orientation="vertical"
                         android:padding="18dp"
                         android:visibility="gone">
@@ -719,8 +468,8 @@
                                         android:layout_weight="1"
                                         android:ellipsize="end"
                                         android:maxLines="1"
-                                        android:text="Bilgisayarda Çalan Medya"
-                                        android:textColor="@color/accent_blue"
+                                        android:text="@string/ui_desktop_media"
+                                        android:textColor="?attr/colorPrimary"
                                         android:textSize="11sp"
                                         android:textStyle="bold" />
 
@@ -730,7 +479,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginStart="8dp"
                                         android:maxLines="1"
-                                        android:text="Boşta"
+                                        android:text="@string/ui_idle"
                                         android:textColor="@color/text_secondary"
                                         android:textSize="11sp" />
                                 </LinearLayout>
@@ -742,7 +491,7 @@
                                     android:layout_marginTop="4dp"
                                     android:ellipsize="end"
                                     android:maxLines="2"
-                                    android:text="Şu an çalan medya yok"
+                                    android:text="@string/ui_nothing_playing"
                                     android:textColor="@color/text_primary"
                                     android:textSize="16sp"
                                     android:textStyle="bold" />
@@ -777,7 +526,7 @@
                                 android:paddingStart="4dp"
                                 android:paddingEnd="4dp"
                                 android:progressBackgroundTint="@color/border_subtle"
-                                android:progressTint="@color/accent_blue"
+                                android:progressTint="?attr/colorPrimary"
                                 android:thumbTint="@color/text_primary" />
 
                             <LinearLayout
@@ -820,7 +569,7 @@
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
                                 android:background="@drawable/bg_media_circle"
-                                android:contentDescription="Önceki"
+                                android:contentDescription="@string/ui_previous"
                                 android:padding="10dp"
                                 android:scaleType="fitCenter"
                                 android:src="@drawable/ic_media_prev" />
@@ -832,7 +581,7 @@
                                 android:layout_marginStart="20dp"
                                 android:layout_marginEnd="20dp"
                                 android:background="@drawable/bg_media_circle_accent"
-                                android:contentDescription="Oynat veya Duraklat"
+                                android:contentDescription="@string/ui_play_or_pause"
                                 android:padding="13dp"
                                 android:scaleType="fitCenter"
                                 android:src="@drawable/ic_media_pause" />
@@ -842,7 +591,7 @@
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
                                 android:background="@drawable/bg_media_circle"
-                                android:contentDescription="Sonraki"
+                                android:contentDescription="@string/ui_next"
                                 android:padding="10dp"
                                 android:scaleType="fitCenter"
                                 android:src="@drawable/ic_media_next" />
@@ -855,7 +604,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_karo"
                         android:orientation="vertical"
                         android:padding="16dp"
                         android:visibility="gone">
@@ -872,7 +621,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="Son Pano"
+                                android:text="@string/ui_latest_clipboard"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -884,8 +633,8 @@
                                 android:paddingLeft="8dp"
                                 android:paddingTop="4dp"
                                 android:paddingBottom="4dp"
-                                android:text="Tümünü Gör"
-                                android:textColor="@color/accent_blue"
+                                android:text="@string/ui_view_all"
+                                android:textColor="?attr/colorPrimary"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -908,7 +657,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="2"
-                                android:text="Henüz pano öğesi yok."
+                                android:text="@string/ui_no_clipboard_items_yet"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12.5sp" />
 
@@ -922,8 +671,8 @@
                                 android:paddingTop="5dp"
                                 android:paddingRight="10dp"
                                 android:paddingBottom="5dp"
-                                android:text="Kopyala"
-                                android:textColor="@color/accent_blue"
+                                android:text="@string/ui_copy"
+                                android:textColor="?attr/colorPrimary"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold"
                                 android:visibility="gone" />
@@ -933,10 +682,11 @@
                     <!-- BİLGİSAYARDAN SON BİLDİRİMLER KARTI -->
                     <LinearLayout
                         android:id="@+id/cardHomeDesktopNotifs"
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_karo"
                         android:orientation="vertical"
                         android:padding="18dp">
 
@@ -952,7 +702,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="Bilgisayardan Son Bildirimler"
+                                android:text="@string/ui_recent_desktop_notifications"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -964,8 +714,8 @@
                                 android:paddingLeft="8dp"
                                 android:paddingTop="4dp"
                                 android:paddingBottom="4dp"
-                                android:text="Tümünü Gör"
-                                android:textColor="@color/accent_blue"
+                                android:text="@string/ui_view_all"
+                                android:textColor="?attr/colorPrimary"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -974,7 +724,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="Bilgisayardan henüz bildirim gelmedi."
+                            android:text="@string/ui_no_desktop_notifications_yet"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1015,7 +765,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Masaüstüne Gönder"
+                            android:text="@string/ui_new_text"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -1027,7 +777,7 @@
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:gravity="top|start"
-                            android:hint="Gönderilecek metni yazın veya aşağıdaki butondan telefon panosunu yollayın..."
+                            android:hint="@string/ui_type_or_paste_text"
                             android:inputType="textMultiLine"
                             android:minLines="3"
                             android:padding="12dp"
@@ -1052,12 +802,12 @@
                                 android:minHeight="46dp"
                                 android:paddingLeft="10dp"
                                 android:paddingRight="10dp"
-                                android:text="Panodakini Gönder"
+                                android:text="@string/ui_send_clipboard_345"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 app:backgroundTint="@color/bg_card"
-                                app:cornerRadius="12dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/border_subtle"
                                 app:strokeWidth="1dp" />
 
@@ -1073,12 +823,12 @@
                                 android:minHeight="46dp"
                                 android:paddingLeft="10dp"
                                 android:paddingRight="10dp"
-                                android:text="Metni Gönder"
+                                android:text="@string/ui_send"
                                 android:textAllCaps="false"
-                                android:textColor="@color/text_primary"
+                                android:textColor="@color/karo_ink"
                                 android:textSize="13sp"
-                                app:backgroundTint="@color/accent_blue"
-                                app:cornerRadius="12dp" />
+                                app:backgroundTint="?attr/colorPrimary"
+                                app:cornerRadius="22dp" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -1100,7 +850,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Pano Geçmişi"
+                                android:text="@string/ui_clipboard_history"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -1110,7 +860,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:padding="6dp"
-                                android:text="Temizle"
+                                android:text="@string/ui_clear"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -1120,7 +870,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="Henüz senkronize edilmiş pano öğesi yok."
+                            android:text="@string/ui_no_synced_clipboard_items_yet_349"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
 
@@ -1161,7 +911,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Masaüstüne Dosya Gönder"
+                            android:text="@string/ui_send_to_computer"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -1170,7 +920,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Telefondan fotoğraf, belge, APK veya herhangi bir dosyayı seçip masaüstünün İndirilenler/AgaBridge klasörüne gönderin."
+                            android:text="@string/ui_choose_a_file_on_your_phone_to_send_to_downloads_a"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1179,7 +929,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:textColor="@color/accent_blue"
+                            android:textColor="?attr/colorPrimary"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -1193,12 +943,12 @@
                             android:minHeight="48dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
-                            android:text="Dosya Seç ve Gönder"
+                            android:text="@string/ui_choose_and_send_file"
                             android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/karo_ink"
                             android:textSize="13sp"
-                            app:backgroundTint="@color/accent_blue"
-                            app:cornerRadius="12dp" />
+                            app:backgroundTint="?attr/colorPrimary"
+                            app:cornerRadius="22dp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -1219,7 +969,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Alınan Dosyalar"
+                                android:text="@string/ui_received_files"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -1229,7 +979,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:padding="6dp"
-                                android:text="Temizle"
+                                android:text="@string/ui_clear"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -1238,7 +988,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Masaüstünden gönderilen dosyalar burada listelenir. İndir butonuna bastığınızda Downloads klasörüne kaydedilir."
+                            android:text="@string/ui_files_from_your_computer_appear_here_tap_download"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1247,7 +997,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:textColor="@color/accent_blue"
+                            android:textColor="?attr/colorPrimary"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -1256,7 +1006,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:text="Henüz alınan dosya yok."
+                            android:text="@string/ui_no_files_received_yet"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
 
@@ -1305,7 +1055,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Masaüstünden izin bekleniyor"
+                            android:text="@string/ui_waiting_for_desktop_permission"
                             android:textColor="@color/status_amber"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -1319,7 +1069,7 @@
                             android:paddingTop="5dp"
                             android:paddingRight="10dp"
                             android:paddingBottom="5dp"
-                            android:text="Hız: 1.0x"
+                            android:text="@string/ui_speed_1_0x"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -1341,7 +1091,7 @@
                             android:id="@+id/ivKeyboardIcon"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:contentDescription="Klavye"
+                            android:contentDescription="@string/ui_keyboard"
                             android:src="@drawable/ic_keyboard" />
                     </LinearLayout>
                 </LinearLayout>
@@ -1372,7 +1122,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_card"
                         android:gravity="center"
-                        android:text="Sol Tık"
+                        android:text="@string/ui_left_click"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -1385,7 +1135,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_card"
                         android:gravity="center"
-                        android:text="Sağ Tık"
+                        android:text="@string/ui_right_click"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -1440,7 +1190,7 @@
                         android:layout_width="30dp"
                         android:layout_height="30dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Menü"
+                        android:contentDescription="@string/ui_menu"
                         android:padding="5dp"
                         android:src="@drawable/ic_menu" />
 
@@ -1450,7 +1200,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_marginEnd="10dp"
-                        android:text="İzin bekleniyor"
+                        android:text="@string/ui_waiting_for_permission"
                         android:textColor="@color/status_amber"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1527,7 +1277,7 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="Düzen"
+                            android:text="@string/ui_layout_359"
                             android:textColor="@color/text_primary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1541,7 +1291,7 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="Öğe seçin"
+                            android:text="@string/ui_select_item"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1555,8 +1305,8 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="Özellik"
-                            android:textColor="@color/accent_blue"
+                            android:text="@string/ui_properties"
+                            android:textColor="?attr/colorPrimary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -1605,7 +1355,7 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="Kaldır"
+                            android:text="@string/ui_remove"
                             android:textColor="@color/status_red"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1619,8 +1369,8 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="+ Ekle"
-                            android:textColor="@color/accent_blue"
+                            android:text="@string/ui_add"
+                            android:textColor="?attr/colorPrimary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -1633,7 +1383,7 @@
                             android:gravity="center"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:text="İptal"
+                            android:text="@string/ui_cancel_196"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1647,7 +1397,7 @@
                             android:gravity="center"
                             android:paddingLeft="12dp"
                             android:paddingRight="12dp"
-                            android:text="Kaydet"
+                            android:text="@string/ui_save"
                             android:textColor="@color/status_green"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1673,6 +1423,18 @@
                     android:paddingBottom="18dp">
 
                     <LinearLayout
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp" android:orientation="vertical"
+                        android:padding="16dp" android:background="@drawable/bg_card">
+                        <TextView style="@style/KaroLabel" android:text="@string/language_label" />
+                        <include layout="@layout/language_picker" />
+                        <TextView style="@style/KaroLabel" android:text="@string/ui_accent_color_364" />
+                        <LinearLayout android:id="@+id/karoColors"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp" android:orientation="horizontal" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_card"
@@ -1682,7 +1444,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Oyun Kolu ve Ağ Ayarları"
+                            android:text="@string/ui_gamepad_and_network"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -1698,7 +1460,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Kamera Alanı Hassasiyeti"
+                                android:text="@string/ui_camera_area_sensitivity"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp" />
 
@@ -1720,8 +1482,8 @@
                             android:max="98"
                             android:progress="8"
                             android:progressBackgroundTint="@color/border_subtle"
-                            android:progressTint="@color/accent_blue"
-                            android:thumbTint="@color/accent_blue" />
+                            android:progressTint="?attr/colorPrimary"
+                            android:thumbTint="?attr/colorPrimary" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -1734,7 +1496,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Canlı ağ gecikmesini (ms) göster"
+                                android:text="@string/ui_show_network_latency_ms"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="13sp" />
 
@@ -1756,7 +1518,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bildirim Senkronizasyonu"
+                            android:text="@string/ui_notification_sync"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -1766,7 +1528,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="WhatsApp, SMS ve uygulama bildirimlerini bilgisayara iletmek için bildirim erişimi gerekir."
+                            android:text="@string/ui_allow_notification_access_to_forward_whatsapp_sms"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1780,12 +1542,12 @@
                             android:minHeight="42dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
-                            android:text="İzni Aç"
+                            android:text="@string/ui_allow_access"
                             android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/karo_ink"
                             android:textSize="13sp"
-                            app:backgroundTint="@color/accent_blue"
-                            app:cornerRadius="10dp" />
+                            app:backgroundTint="?attr/colorPrimary"
+                            app:cornerRadius="22dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -1804,7 +1566,7 @@
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Bilgisayar bildirimlerini uyar olarak göster"
+                                    android:text="@string/ui_show_desktop_alerts"
                                     android:textColor="@color/text_primary"
                                     android:textSize="13sp" />
 
@@ -1812,7 +1574,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Kapalıyken telefon bildirim çubuğuna düşmez; AgaBridge Bildirimler sayfasında görünmeye devam eder."
+                                    android:text="@string/ui_when_off_desktop_notifications_only_appear_in_agab"
                                     android:textColor="@color/text_muted"
                                     android:textSize="11sp" />
                             </LinearLayout>
@@ -1841,7 +1603,7 @@
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Telefon bildirimlerini bilgisayara gönder"
+                                    android:text="@string/ui_send_phone_notifications_to_computer"
                                     android:textColor="@color/text_primary"
                                     android:textSize="13sp" />
 
@@ -1849,7 +1611,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Kapalıyken telefon bildirimlerin PC'ye iletilmez; medya senkronizasyonu çalışmaya devam eder."
+                                    android:text="@string/ui_when_off_media_sync_stays_active_but_phone_notific"
                                     android:textColor="@color/text_muted"
                                     android:textSize="11sp" />
                             </LinearLayout>
@@ -1882,7 +1644,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="Oyun Kolu Düzenleri"
+                                android:text="@string/ui_gamepad_layouts"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -1896,19 +1658,19 @@
                                 android:minHeight="38dp"
                                 android:paddingLeft="12dp"
                                 android:paddingRight="12dp"
-                                android:text="+ Yeni Düzen"
+                                android:text="@string/ui_new_layout"
                                 android:textAllCaps="false"
-                                android:textColor="@color/text_primary"
+                                android:textColor="@color/karo_ink"
                                 android:textSize="12sp"
-                                app:backgroundTint="@color/accent_blue"
-                                app:cornerRadius="10dp" />
+                                app:backgroundTint="?attr/colorPrimary"
+                                app:cornerRadius="22dp" />
                         </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Konsol, GTA ve PUBG hazır paketlerdir. Yeni düzen oluşturup tuşları ve kısayolları istediğin yere sürükleyebilirsin."
+                            android:text="@string/ui_console_gta_and_pubg_are_presets_create_a_layout_t"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1940,7 +1702,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="Kısayollar"
+                                android:text="@string/ui_shortcuts"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -1954,12 +1716,12 @@
                                 android:minHeight="38dp"
                                 android:paddingLeft="12dp"
                                 android:paddingRight="12dp"
-                                android:text="+ Kısayol Ekle"
+                                android:text="@string/ui_add_shortcut"
                                 android:textAllCaps="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="12sp"
                                 app:backgroundTint="@color/bg_input"
-                                app:cornerRadius="10dp"
+                                app:cornerRadius="22dp"
                                 app:strokeColor="@color/border_subtle"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
@@ -1968,7 +1730,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Oluşturduğun klavye kısayollarını özel oyun kolu düzenlerine buton olarak ekleyebilirsin."
+                            android:text="@string/ui_add_keyboard_shortcuts_as_buttons_on_custom_gamepa"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -1977,7 +1739,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="Henüz özel kısayol tanımlanmadı."
+                            android:text="@string/ui_no_custom_shortcuts_yet"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
@@ -2018,7 +1780,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bildirim Erişimi"
+                            android:text="@string/ui_notification_access"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -2028,7 +1790,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Uygulama bildirimlerini bilgisayara aktarmak için izin gerekir."
+                            android:text="@string/ui_allow_access_to_forward_app_notifications_to_your"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -2042,12 +1804,12 @@
                             android:minHeight="42dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
-                            android:text="İzni Aç"
+                            android:text="@string/ui_allow_access"
                             android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/karo_ink"
                             android:textSize="13sp"
-                            app:backgroundTint="@color/accent_blue"
-                            app:cornerRadius="10dp" />
+                            app:backgroundTint="?attr/colorPrimary"
+                            app:cornerRadius="22dp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -2062,7 +1824,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Bildirim Geçmişi (0)"
+                            android:text="@string/ui_notification_history_0"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -2075,7 +1837,7 @@
                             android:paddingTop="6dp"
                             android:paddingRight="10dp"
                             android:paddingBottom="6dp"
-                            android:text="Temizle"
+                            android:text="@string/ui_clear"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -2087,7 +1849,7 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_card"
                         android:padding="18dp"
-                        android:text="Henüz senkronize edilen bir bildirim yok. Bilgisayardan gelen bildirimler ve telefondan aktarılan aramalar/uygulama bildirimleri burada görünür."
+                        android:text="@string/ui_desktop_notifications_phone_calls_and_app_alerts_w"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -2127,7 +1889,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Telefon Ekranını Yansıt"
+                            android:text="@string/ui_screen_sharing"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -2137,7 +1899,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Hazır · H.264 AES-256 Şifreli"
+                            android:text="@string/ui_ready_h_264_aes_256_encrypted"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -2151,12 +1913,12 @@
                             android:minHeight="44dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
-                            android:text="Yansıtmayı Başlat"
+                            android:text="@string/ui_start_mirroring"
                             android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/karo_ink"
                             android:textSize="13sp"
-                            app:backgroundTint="@color/accent_blue"
-                            app:cornerRadius="12dp" />
+                            app:backgroundTint="?attr/colorPrimary"
+                            app:cornerRadius="22dp" />
 
                         <TextView
                             android:id="@+id/tvScreenMirrorMeta"
@@ -2165,7 +1927,7 @@
                             android:layout_marginTop="12dp"
                             android:background="@drawable/bg_input"
                             android:padding="12dp"
-                            android:text="Yalnızca Wi-Fi bağlantısında çalışır. Görüntü donanım H.264 ile kodlanıp uçtan uca AES-256-GCM şifreli olarak masaüstüne aktarılır."
+                            android:text="@string/ui_wi_fi_only_video_uses_hardware_h_264_encoding_and"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -2181,7 +1943,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bilgisayardan Dokunma Kontrolü"
+                            android:text="@string/ui_control_from_computer"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -2191,7 +1953,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Dokunma, kaydırma ve geri tuşu için Erişilebilirlik izni gerekir."
+                            android:text="@string/ui_allow_accessibility_access_for_touch_scrolling_and"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
@@ -2205,12 +1967,12 @@
                             android:minHeight="44dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
-                            android:text="İzni Aç"
+                            android:text="@string/ui_allow_access"
                             android:textAllCaps="false"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             app:backgroundTint="@color/bg_input"
-                            app:cornerRadius="10dp"
+                            app:cornerRadius="22dp"
                             app:strokeColor="@color/border_subtle"
                             app:strokeWidth="1dp" />
                     </LinearLayout>
@@ -2249,7 +2011,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:paddingLeft="8dp"
-            android:text="Bağlı değil"
+            android:text="@string/ui_disconnected"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -2284,16 +2046,16 @@
 
                     <ImageView
                         android:id="@+id/navIconConnection"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_link" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/brand_peach" />
 
                     <TextView
                         android:id="@+id/navTextConnection"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Ana Sayfa"
+                        android:text="@string/ui_home"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -2311,16 +2073,16 @@
 
                     <ImageView
                         android:id="@+id/navIconClipboard"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_clipboard" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_clip" />
 
                     <TextView
                         android:id="@+id/navTextClipboard"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Pano"
+                        android:text="@string/ui_clipboard"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2337,16 +2099,16 @@
 
                     <ImageView
                         android:id="@+id/navIconFiles"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_folder" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_files" />
 
                     <TextView
                         android:id="@+id/navTextFiles"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Dosya Aktarımı"
+                        android:text="@string/ui_files"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2363,16 +2125,16 @@
 
                     <ImageView
                         android:id="@+id/navIconNotifications"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_notifications" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_alerts" />
 
                     <TextView
                         android:id="@+id/navTextNotifications"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Bildirimler"
+                        android:text="@string/ui_notifications"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2389,16 +2151,16 @@
 
                     <ImageView
                         android:id="@+id/navIconScreen"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_screen" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_screen" />
 
                     <TextView
                         android:id="@+id/navTextScreen"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Ekran Yansıtma"
+                        android:text="@string/ui_screen_mirroring"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2415,16 +2177,16 @@
 
                     <ImageView
                         android:id="@+id/navIconMouse"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_mouse" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_mouse" />
 
                     <TextView
                         android:id="@+id/navTextMouse"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Uzak Fare"
+                        android:text="@string/ui_remote_mouse"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2441,16 +2203,16 @@
 
                     <ImageView
                         android:id="@+id/navIconGamepad"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_gamepad" />
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/karo_game" />
 
                     <TextView
                         android:id="@+id/navTextGamepad"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="Oyun Kolu"
+                        android:text="@string/ui_gamepad"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -2462,12 +2224,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Bağlantıyı Kes"
+            android:text="@string/ui_disconnect"
             android:textAllCaps="false"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/karo_ink"
             android:visibility="gone"
             app:backgroundTint="@color/status_red"
-            app:cornerRadius="12dp" />
+            app:cornerRadius="22dp" />
 
         <LinearLayout
             android:id="@+id/navItemSettings"
@@ -2481,16 +2243,16 @@
 
             <ImageView
                 android:id="@+id/navIconSettings"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_settings" />
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/karo_tune" />
 
             <TextView
                 android:id="@+id/navTextSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:text="Ayarlar"
+                android:text="@string/ui_settings"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
         </LinearLayout>

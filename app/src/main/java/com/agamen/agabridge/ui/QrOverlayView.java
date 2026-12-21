@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
  * QR tarama ekrani icin karartilmis dis alan, kare pencere ve 4 kose cizgisi cizer.
  */
 public class QrOverlayView extends View {
+    private final int themeAccent = KaroTheme.accent(getContext());
     private final Paint scrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint scanLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -39,7 +40,7 @@ public class QrOverlayView extends View {
     }
 
     private void init() {
-        scrimPaint.setColor(0xAA0D0D0F);
+        scrimPaint.setColor(0xAA151412);
         scrimPaint.setStyle(Paint.Style.FILL);
 
         cornerPaint.setColor(Color.WHITE);
@@ -48,7 +49,7 @@ public class QrOverlayView extends View {
         cornerPaint.setStrokeCap(Paint.Cap.ROUND);
         cornerPaint.setStrokeJoin(Paint.Join.ROUND);
 
-        scanLinePaint.setColor(0xCC3B82F6);
+        scanLinePaint.setColor(((themeAccent & 0x00FFFFFF) | 0xCC000000));
         scanLinePaint.setStyle(Paint.Style.STROKE);
         scanLinePaint.setStrokeWidth(dp(2.5f));
         scanLinePaint.setStrokeCap(Paint.Cap.ROUND);

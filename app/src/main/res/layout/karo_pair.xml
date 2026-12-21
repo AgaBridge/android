@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/karoPair"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_karo_pair"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="3"
+        android:orientation="vertical">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.04"
+            android:text="@string/ui_connect_to_ncomputer"
+            android:textColor="@color/karo_ink"
+            android:textSize="26sp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnScanQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:insetTop="4dp"
+            android:insetBottom="4dp"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/ui_scan_qr_code"
+            android:textAllCaps="false"
+            android:textColor="#FFF6EB"
+            android:textSize="13sp"
+            app:backgroundTint="@color/karo_ink"
+            app:cornerRadius="22dp"
+            app:icon="@drawable/karo_qr"
+            app:iconSize="17dp"
+            app:iconTint="#FFF6EB" />
+        <TextView
+            android:id="@+id/btnPairOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="42dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/ui_bluetooth_and_code"
+            android:textColor="@color/karo_ink"
+            android:textSize="13sp" />
+    </LinearLayout>
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="145dp"
+        android:layout_weight="2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/karo_pair" />
+</LinearLayout>

@@ -1,0 +1,32 @@
+<resources>
+    <string name="ui_agabridge_main_app" formatted="false">"AgaBridge Ana Uygulama"</string>
+    <string name="ui_agabridge_not_found_install_the_main_app_first" formatted="false">"AgaBridge ana uygulaması bulunamadı. Önce ana APK\'yı kurun."</string>
+    <string name="ui_agabridge_notifications_and_media" formatted="false">"AgaBridge Bildirim ve Medya Eklentisi"</string>
+    <string name="ui_agabridge_plugin" formatted="false">"AgaBridge Eklenti"</string>
+    <string name="ui_agabridge_remote_touch" formatted="false">"AgaBridge Uzaktan Dokunma"</string>
+    <string name="ui_allow" formatted="false">"İzin Ver"</string>
+    <string name="ui_allow_access" formatted="false">"İzni Aç"</string>
+    <string name="ui_cannot_open_accessibility_settings" formatted="false">"Erişilebilirlik ayarları açılamadı."</string>
+    <string name="ui_cannot_open_notification_settings" formatted="false">"Bildirim erişimi ayarları açılamadı."</string>
+    <string name="ui_checking" formatted="false">"Kontrol ediliyor..."</string>
+    <string name="ui_enable_to_click_and_type_on_your_mirrored_screen" formatted="false">"Bilgisayardan ekran yansıtma üzerine tıklamak ve yazmak için açın."</string>
+    <string name="ui_forward_whatsapp_sms_and_phone_media_to_your_compu" formatted="false">"WhatsApp/SMS bildirimleri ve telefonda çalan müziği bilgisayara aktarır."</string>
+    <string name="ui_granted" formatted="false">"Verildi"</string>
+    <string name="ui_incoming_calls_and_caller_id" formatted="false">"Gelen Arama ve Arayan Bilgisi"</string>
+    <string name="ui_install_agabridge_first" formatted="false">"Önce AgaBridge ana uygulamasını kurun."</string>
+    <string name="ui_installed_connects_automatically_when_permissions" formatted="false">"Kurulu — izinler açıldığında otomatik bağlanır."</string>
+    <string name="ui_notification_and_media_access" formatted="false">"Bildirim ve Medya Erişimi"</string>
+    <string name="ui_off_allow_access_to_show_incoming_and_missed_calls" formatted="false">"Kapalı — gelen ve cevapsız aramaları bilgisayarda görmek için izin verin."</string>
+    <string name="ui_off_allow_agabridge_notifications_and_media" formatted="false">"Kapalı — \'AgaBridge Bildirim ve Medya Eklentisi\'ne izin verin."</string>
+    <string name="ui_off_enable_agabridge_remote_touch" formatted="false">"Kapalı — \'AgaBridge Uzaktan Dokunma\' servisini açın."</string>
+    <string name="ui_on_android_13_or_later_if_access_is_restricted_go" formatted="false">"Not: Android 13 ve üzerinde Erişilebilirlik veya Bildirim Erişimi kilitli görünürse, telefonun Ayarlar &gt; Uygulamalar &gt; AgaBridge Eklenti ekranında sağ üstteki üç noktadan \'Kısıtlı ayarlara izin ver\' seçeneğini bir kez açmanız gerekir."</string>
+    <string name="ui_on_forwarding_calls_with_contact_names" formatted="false">"Açık — aramalar rehber ismiyle aktarılıyor."</string>
+    <string name="ui_on_forwarding_calls_with_numbers" formatted="false">"Açık — aramalar numarayla aktarılıyor."</string>
+    <string name="ui_on_forwarding_notifications_and_media" formatted="false">"Açık — uygulama bildirimleri ve telefon medyası aktarılıyor."</string>
+    <string name="ui_on_touch_and_navigation_enabled" formatted="false">"Açık — bilgisayardan ekrana dokunma ve gezinme aktif."</string>
+    <string name="ui_open_app" formatted="false">"Uygulamayı Aç"</string>
+    <string name="ui_optional_plugin_for_remote_touch_notifications_cal" formatted="false">"İsteğe bağlı uzaktan dokunma, bildirim/arama aktarımı ve telefon medya senkronizasyonu eklentisi."</string>
+    <string name="ui_remote_touch_accessibility" formatted="false">"Uzaktan Dokunma (Erişilebilirlik)"</string>
+    <string name="ui_settings" formatted="false">"Ayarlar"</string>
+    <string name="ui_show_incoming_and_missed_calls_with_caller_names_o" formatted="false">"Gelen ve cevapsız aramaları arayan ismiyle bilgisayara iletir."</string>
+</resources>

@@ -1,5 +1,8 @@
 package com.agamen.agabridge.network;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -10,6 +13,8 @@ import android.os.Looper;
 import android.util.Base64;
 import com.agamen.agabridge.protocol.SessionCrypto;
 import com.agamen.agabridge.protocol.SyncMessage;
+import com.agamen.agabridge.protocol.FileReceipts;
+import com.agamen.agabridge.protocol.FileReceipts.Result;
 import com.agamen.agabridge.protocol.SyncMessage.Type;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -50,7 +55,7 @@ public final class LanSyncClient {
 
         void onFileIncomingChunk(String fileId, byte[] bytes);
 
-        void onFileIncomingEnd(String fileId);
+        void onFileIncomingEnd(String fileId, java.util.function.Consumer<Boolean> receipt);
 
         void onRemoteMouseStateChanged(boolean enabled);
 
@@ -118,6 +123,7 @@ public final class LanSyncClient {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService readExecutor = Executors.newCachedThreadPool();
     private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor();
+    private final FileReceipts fileReceipts = new FileReceipts();
     private final Object connLock = new Object();
     private final Object writeLock = new Object();
     private final AtomicLong connectionGeneration = new AtomicLong(0);
@@ -224,9 +230,9 @@ public final class LanSyncClient {
                     connecting = false;
                     disconnectSocketOnly();
                     if (wasConnected) {
-                        mainHandler.post(() -> listener.onDisconnected("Bağlantı koptu.", false));
+                        mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_connection_lost), false));
                     } else {
-                        postError(gen, "Bağlanılamadı (" + host + ":" + port + ")");
+                        postError(gen, uiText(R.string.message_could_not_connect) + host + ":" + port + ")");
                     }
                 }
             }
@@ -301,7 +307,7 @@ public final class LanSyncClient {
                 if (!shutdown && gen == connectionGeneration.get()) {
                     connecting = false;
                     disconnectSocketOnly();
-                    postError(gen, "Bluetooth izni verilmedi.");
+                    postError(gen, uiText(R.string.message_bluetooth_permission_denied));
                 }
             } catch (Exception ex) {
                 closeQuietly(btSocket);
@@ -310,16 +316,16 @@ public final class LanSyncClient {
                     connecting = false;
                     disconnectSocketOnly();
                     if (wasConnected) {
-                        mainHandler.post(() -> listener.onDisconnected("Bluetooth bağlantısı koptu.", false));
+                        mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_bluetooth_connection_lost), false));
                     } else {
                         String msg = ex.getMessage() == null ? "" : ex.getMessage();
                         String lower = msg.toLowerCase(java.util.Locale.ROOT);
-                        if (lower.contains("zaman aşımı") || lower.contains("timeout")) {
-                            postError(gen, "Bluetooth bağlantısı zaman aşımına uğradı (" + label + "). Masaüstünde AgaBridge açık ve Bluetooth hazır olmalı.");
+                        if (ex instanceof java.net.SocketTimeoutException || lower.contains("zaman aşımı") || lower.contains("timeout")) {
+                            postError(gen, uiText(R.string.message_bluetooth_connection_timed_out) + label + uiText(R.string.message_open_agabridge_on_your_computer_and_enable_blu));
                         } else if (lower.contains("service discovery")) {
-                            postError(gen, "Masaüstünde AgaBridge Bluetooth servisi bulunamadı (" + label + "). Masaüstü uygulamasının güncel sürümle açık olduğundan emin olun.");
+                            postError(gen, uiText(R.string.message_cannot_find_the_desktop_bluetooth_service) + label + uiText(R.string.message_make_sure_the_latest_desktop_app_is_running));
                         } else {
-                            postError(gen, "Bluetooth bağlantısı kurulamadı (" + label + "). Masaüstünde AgaBridge açık ve Bluetooth hazır olmalı.");
+                            postError(gen, uiText(R.string.message_cannot_connect_via_bluetooth) + label + uiText(R.string.message_open_agabridge_on_your_computer_and_enable_blu));
                         }
                     }
                 }
@@ -339,7 +345,7 @@ public final class LanSyncClient {
             );
         } catch (IOException ex) {
             firstError = ex;
-            firstTimedOut = ex.getMessage() != null && ex.getMessage().contains("zaman aşımı");
+            firstTimedOut = ex instanceof java.net.SocketTimeoutException;
         }
 
         if (shutdown || gen != connectionGeneration.get()) {
@@ -362,7 +368,7 @@ public final class LanSyncClient {
             );
         } catch (IOException ex) {
             secondError = ex;
-            secondTimedOut = ex.getMessage() != null && ex.getMessage().contains("zaman aşımı");
+            secondTimedOut = ex instanceof java.net.SocketTimeoutException;
         }
 
         if (shutdown || gen != connectionGeneration.get() || (firstTimedOut && secondTimedOut)) {
@@ -398,7 +404,7 @@ public final class LanSyncClient {
     private BluetoothSocket connectSocketWithTimeout(BluetoothSocket sock, long gen, long timeoutMs) throws IOException {
         if (!registerActiveConnection(sock, gen)) {
             closeQuietly(sock);
-            throw new IOException("Bağlantı iptal edildi.");
+            throw new IOException(uiText(R.string.message_connection_canceled));
         }
         final AtomicBoolean timedOut = new AtomicBoolean(false);
         final Runnable watchdog = () -> {
@@ -412,13 +418,16 @@ public final class LanSyncClient {
             sock.connect();
             if (shutdown || gen != connectionGeneration.get()) {
                 closeQuietly(sock);
-                throw new IOException("Bağlantı iptal edildi.");
+                throw new IOException(uiText(R.string.message_connection_canceled));
             }
             return sock;
         } catch (IOException ex) {
             closeQuietly(sock);
             if (timedOut.get()) {
-                throw new IOException("Bluetooth bağlantı zaman aşımı", ex);
+                java.net.SocketTimeoutException timeout = new java.net.SocketTimeoutException(
+                        uiText(R.string.message_bluetooth_timeout));
+                timeout.initCause(ex);
+                throw timeout;
             }
             throw ex;
         } finally {
@@ -488,7 +497,7 @@ public final class LanSyncClient {
                 closeQuietly(closer);
                 if (gen == connectionGeneration.get()) {
                     connecting = false;
-                    postError(gen, "Sunucu el sıkışmaya yanıt vermedi (" + targetLabel + ").");
+                    postError(gen, uiText(R.string.message_server_did_not_respond_to_the_handshake) + targetLabel + ").");
                 }
                 return;
             }
@@ -498,9 +507,9 @@ public final class LanSyncClient {
                 if (gen == connectionGeneration.get()) {
                     connecting = false;
                     final String reason = serverHello.getPayload().isEmpty()
-                            ? "Masaüstü şifreli el sıkışmayı desteklemiyor."
+                            ? uiText(R.string.message_desktop_does_not_support_encrypted_handshakes)
                             : serverHello.getPayload();
-                    postError(gen, reason);
+                    postError(gen, pairingMessage(reason));
                 }
                 return;
             }
@@ -522,7 +531,7 @@ public final class LanSyncClient {
                 closeQuietly(closer);
                 if (gen == connectionGeneration.get()) {
                     connecting = false;
-                    postError(gen, "Sunucu yanıt vermeden bağlantıyı kapattı.");
+                    postError(gen, uiText(R.string.message_server_closed_the_connection_before_responding));
                 }
                 return;
             }
@@ -533,7 +542,7 @@ public final class LanSyncClient {
                 closeQuietly(closer);
                 if (gen == connectionGeneration.get()) {
                     connecting = false;
-                    final String reason = reply.getPayload().isEmpty() ? "Eşleştirme reddedildi." : reply.getPayload();
+                    final String reason = reply.getPayload().isEmpty() ? uiText(R.string.message_pairing_rejected) : reply.getPayload();
                     mainHandler.post(() -> listener.onAuthRejected(reason));
                 }
                 return;
@@ -550,7 +559,7 @@ public final class LanSyncClient {
                 closeQuietly(closer);
                 if (gen == connectionGeneration.get()) {
                     connecting = false;
-                    postError(gen, "Sunucu kimlik doğrulaması başarısız.");
+                    postError(gen, uiText(R.string.message_server_authentication_failed));
                 }
                 return;
             }
@@ -593,7 +602,7 @@ public final class LanSyncClient {
 
             if (!shutdown && gen == connectionGeneration.get() && connected) {
                 disconnectSocketOnly();
-                mainHandler.post(() -> listener.onDisconnected("Masaüstü bağlantıyı kapattı.", false));
+                mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_desktop_closed_the_connection), false));
             }
         } finally {
             mainHandler.removeCallbacks(handshakeWatchdog);
@@ -603,7 +612,7 @@ public final class LanSyncClient {
 
     public void sendClipboard(final String text) {
         if (!connected || writer == null) {
-            mainHandler.post(() -> listener.onError("Önce masaüstüne bağlanmalısınız."));
+            mainHandler.post(() -> listener.onError(uiText(R.string.message_connect_to_your_computer_first)));
             return;
         }
         if (text == null || text.trim().isEmpty()) {
@@ -622,9 +631,9 @@ public final class LanSyncClient {
         });
     }
 
-    public boolean sendFileStreamBlocking(InputStream in, String fileName, long totalBytes, FileSendProgress progress) {
+    public Result sendFileStreamBlocking(InputStream in, String fileName, long totalBytes, FileSendProgress progress) {
         if (!connected || writer == null || in == null) {
-            return false;
+            return Result.SEND_FAILED;
         }
         final long gen = connectionGeneration.get();
         final String token = activeToken;
@@ -634,52 +643,58 @@ public final class LanSyncClient {
                 ? "dosya_" + System.currentTimeMillis()
                 : fileName.replace("|", "_").trim();
 
-        PrintWriter out = writer;
-        if (out == null || !connected) {
-            return false;
-        }
-        if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_START, sender, token, fileId + "|" + safeName + "|" + totalBytes).toJson(), gen)) {
-            return false;
-        }
-
-        byte[] buffer = new byte[49_152];
-        long sentBytes = 0;
-        long lastNotifyMs = 0L;
+        var receipt = fileReceipts.track(fileId);
         try {
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                out = writer;
-                if (out == null || !connected || gen != connectionGeneration.get()) {
-                    return false;
-                }
-                byte[] slice = (read == buffer.length) ? buffer : Arrays.copyOf(buffer, read);
-                String b64 = Base64.encodeToString(slice, Base64.NO_WRAP);
-                if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_CHUNK, sender, token, fileId + "|" + b64).toJson(), gen)) {
-                    return false;
-                }
-                sentBytes += read;
-                long now = System.currentTimeMillis();
-                if (progress != null && (now - lastNotifyMs >= 120L || sentBytes >= totalBytes)) {
-                    lastNotifyMs = now;
-                    int pct = totalBytes <= 0 ? 50 : (int) Math.min(100, (sentBytes * 100L) / totalBytes);
-                    progress.onProgress(pct);
-                }
+            PrintWriter out = writer;
+            if (out == null || !connected || gen != connectionGeneration.get()) {
+                return Result.SEND_FAILED;
             }
-        } catch (IOException ex) {
-            return false;
-        }
+            if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_START, sender, token, fileId + "|" + safeName + "|" + totalBytes).toJson(), gen)) {
+                return Result.SEND_FAILED;
+            }
 
-        out = writer;
-        if (out == null || !connected || gen != connectionGeneration.get()) {
-            return false;
+            byte[] buffer = new byte[49_152];
+            long sentBytes = 0;
+            long lastNotifyMs = 0L;
+            try {
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out = writer;
+                    if (out == null || !connected || gen != connectionGeneration.get()) {
+                        return Result.SEND_FAILED;
+                    }
+                    byte[] slice = (read == buffer.length) ? buffer : Arrays.copyOf(buffer, read);
+                    String b64 = Base64.encodeToString(slice, Base64.NO_WRAP);
+                    if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_CHUNK, sender, token, fileId + "|" + b64).toJson(), gen)) {
+                        return Result.SEND_FAILED;
+                    }
+                    sentBytes += read;
+                    long now = System.currentTimeMillis();
+                    if (progress != null && (now - lastNotifyMs >= 120L || sentBytes >= totalBytes)) {
+                        lastNotifyMs = now;
+                        int pct = totalBytes <= 0 ? 50 : (int) Math.min(99, (sentBytes * 100L) / totalBytes);
+                        progress.onProgress(pct);
+                    }
+                }
+            } catch (IOException ex) {
+                return Result.SEND_FAILED;
+            }
+
+            out = writer;
+            if (out == null || !connected || gen != connectionGeneration.get()) {
+                return Result.SEND_FAILED;
+            }
+            if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_END, sender, token, fileId).toJson(), gen)) {
+                return Result.SEND_FAILED;
+            }
+            Result result = fileReceipts.await(receipt);
+            if (result == Result.SAVED && progress != null) {
+                progress.onProgress(100);
+            }
+            return result;
+        } finally {
+            fileReceipts.forget(fileId, receipt);
         }
-        if (!writeLineAndCheck(out, SyncMessage.create(Type.FILE_END, sender, token, fileId).toJson(), gen)) {
-            return false;
-        }
-        if (progress != null) {
-            progress.onProgress(100);
-        }
-        return true;
     }
 
     public void sendMouseEvent(final String payload) {
@@ -711,6 +726,12 @@ public final class LanSyncClient {
 
     public void sendMediaCommand(final String command) {
         sendControlMessage(Type.MEDIA_COMMAND, command == null ? "" : command);
+    }
+
+    public void sendBatteryPercent(int percent) {
+        if (percent >= 0 && percent <= 100) {
+            sendControlMessage(Type.BATTERY_STATE, Integer.toString(percent));
+        }
     }
 
     public void sendMediaState(final String jsonPayload) {
@@ -786,7 +807,7 @@ public final class LanSyncClient {
         }
         if (error && connectionGeneration.compareAndSet(gen, gen + 1)) {
             disconnectSocketOnly();
-            mainHandler.post(() -> listener.onDisconnected("Gönderim sırasında bağlantı koptu.", false));
+            mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_connection_lost_while_sending), false));
             return false;
         }
         return true;
@@ -830,7 +851,7 @@ public final class LanSyncClient {
             }
             closeQuietly(connToClose);
             if (gen == connectionGeneration.get()) {
-                mainHandler.post(() -> listener.onDisconnected("Bağlantı kesildi.", true));
+                mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_disconnected), true));
             }
         });
     }
@@ -868,9 +889,20 @@ public final class LanSyncClient {
             case FILE_CHUNK:
                 handleFileChunk(msg.getPayload());
                 break;
-            case FILE_END:
-                listener.onFileIncomingEnd(msg.getPayload().trim());
+            case FILE_RESULT:
+                if (gen == connectionGeneration.get()) fileReceipts.receive(msg.getPayload());
                 break;
+            case FILE_END: {
+                final String fileId = msg.getPayload().trim();
+                final String token = activeToken;
+                listener.onFileIncomingEnd(fileId, saved -> writeExecutor.submit(() -> {
+                    if (gen != connectionGeneration.get() || out != writer) return;
+                    SyncMessage reply = SyncMessage.create(Type.FILE_RESULT, getLocalDeviceName(), token,
+                            FileReceipts.payload(fileId, saved));
+                    writeLineAndCheck(out, reply.toJson(), gen);
+                }));
+                break;
+            }
             case MOUSE_STATE:
                 final boolean mouseEnabled = "ENABLED".equalsIgnoreCase(msg.getPayload().trim());
                 mainHandler.post(() -> listener.onRemoteMouseStateChanged(mouseEnabled));
@@ -912,7 +944,7 @@ public final class LanSyncClient {
                 break;
             case DISCONNECT:
                 disconnectSocketOnly();
-                mainHandler.post(() -> listener.onDisconnected("Masaüstü bağlantıyı kesti.", true));
+                mainHandler.post(() -> listener.onDisconnected(uiText(R.string.message_desktop_disconnected), true));
                 break;
             default:
                 break;
@@ -950,6 +982,14 @@ public final class LanSyncClient {
         listener.onFileIncomingChunk(fileId, decoded);
     }
 
+    private static String pairingMessage(String reason) {
+        switch (reason) {
+            case "Şifreli el sıkışma gerekli.": return uiText(R.string.message_encrypted_handshake_required);
+            case "Anahtar anlaşması başarısız.": return uiText(R.string.message_key_agreement_failed);
+            default: return reason;
+        }
+    }
+
     private void postError(final long gen, final String message) {
         if (gen == connectionGeneration.get()) {
             mainHandler.post(() -> listener.onError(message));
@@ -958,6 +998,7 @@ public final class LanSyncClient {
 
     private void disconnectSocketOnly() {
         connected = false;
+        fileReceipts.connectionClosed();
         connecting = false;
         bluetoothTransport = false;
         activeToken = "";
@@ -994,7 +1035,7 @@ public final class LanSyncClient {
                 return new String(bytes, 0, len, StandardCharsets.UTF_8);
             }
             if (buf.size() >= maxBytes) {
-                throw new IOException("Satir siniri asildi.");
+                throw new IOException(uiText(R.string.message_line_length_limit_exceeded));
             }
             buf.write(b);
         }

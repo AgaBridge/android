@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">AgaBridge Plugin</string>
+    <string name="accessibility_touch_desc">Allows touch, scrolling and navigation from your computer.</string>
+    <string name="ui_agabridge_main_app" formatted="false">"AgaBridge main app"</string>
+    <string name="ui_agabridge_not_found_install_the_main_app_first" formatted="false">"AgaBridge not found. Install the main app first."</string>
+    <string name="ui_agabridge_notifications_and_media" formatted="false">"AgaBridge Notifications and Media"</string>
+    <string name="ui_agabridge_plugin" formatted="false">"AgaBridge Plugin"</string>
+    <string name="ui_agabridge_remote_touch" formatted="false">"AgaBridge Remote Touch"</string>
+    <string name="ui_allow" formatted="false">"Allow"</string>
+    <string name="ui_allow_access" formatted="false">"Allow access"</string>
+    <string name="ui_cannot_open_accessibility_settings" formatted="false">"Cannot open accessibility settings."</string>
+    <string name="ui_cannot_open_notification_settings" formatted="false">"Cannot open notification settings."</string>
+    <string name="ui_checking" formatted="false">"Checking..."</string>
+    <string name="ui_enable_to_click_and_type_on_your_mirrored_screen" formatted="false">"Enable to click and type on your mirrored screen."</string>
+    <string name="ui_forward_whatsapp_sms_and_phone_media_to_your_compu" formatted="false">"Forward WhatsApp, SMS and phone media to your computer."</string>
+    <string name="ui_granted" formatted="false">"Granted"</string>
+    <string name="ui_incoming_calls_and_caller_id" formatted="false">"Incoming calls and caller ID"</string>
+    <string name="ui_install_agabridge_first" formatted="false">"Install AgaBridge first."</string>
+    <string name="ui_installed_connects_automatically_when_permissions" formatted="false">"Installed — connects automatically when permissions are granted."</string>
+    <string name="ui_notification_and_media_access" formatted="false">"Notification and media access"</string>
+    <string name="ui_off_allow_access_to_show_incoming_and_missed_calls" formatted="false">"Off — allow access to show incoming and missed calls on your computer."</string>
+    <string name="ui_off_allow_agabridge_notifications_and_media" formatted="false">"Off — allow AgaBridge Notifications and Media."</string>
+    <string name="ui_off_enable_agabridge_remote_touch" formatted="false">"Off — enable AgaBridge Remote Touch."</string>
+    <string name="ui_on_android_13_or_later_if_access_is_restricted_go" formatted="false">"On Android 13 or later, if access is restricted, go to Settings &gt; Apps &gt; AgaBridge Plugin and choose Allow restricted settings from the menu at the top right."</string>
+    <string name="ui_on_forwarding_calls_with_contact_names" formatted="false">"On — forwarding calls with contact names."</string>
+    <string name="ui_on_forwarding_calls_with_numbers" formatted="false">"On — forwarding calls with numbers."</string>
+    <string name="ui_on_forwarding_notifications_and_media" formatted="false">"On — forwarding notifications and media."</string>
+    <string name="ui_on_touch_and_navigation_enabled" formatted="false">"On — touch and navigation enabled."</string>
+    <string name="ui_open_app" formatted="false">"Open app"</string>
+    <string name="ui_optional_plugin_for_remote_touch_notifications_cal" formatted="false">"Optional plugin for remote touch, notifications, calls and phone media sync."</string>
+    <string name="ui_remote_touch_accessibility" formatted="false">"Remote touch (Accessibility)"</string>
+    <string name="ui_settings" formatted="false">"Settings"</string>
+    <string name="ui_show_incoming_and_missed_calls_with_caller_names_o" formatted="false">"Show incoming and missed calls with caller names on your computer."</string>
+</resources>

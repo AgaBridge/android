@@ -25,10 +25,11 @@
     </queries>
 
     <application
+        android:name="com.agamen.brand.Language"
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/agabridge_blue"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/agabridge_blue"
         android:supportsRtl="true"
         android:theme="@style/Theme.AgaBridgePlugin">
 
@@ -37,14 +38,63 @@
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="com.agamen.agabridge.plugin.ACTION_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name=".LauncherPeach"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/agabridge_peach"
+            android:targetActivity=".PluginMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/agabridge_violet"
+            android:targetActivity=".PluginMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherMint"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/agabridge_mint"
+            android:targetActivity=".PluginMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBlue"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/agabridge_blue"
+            android:targetActivity=".PluginMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".IconReceiver"
+            android:exported="true"
+            android:permission="com.agamen.agabridge.permission.PLUGIN_BRIDGE" />
 
         <service
             android:name=".PluginBridgeService"
@@ -58,7 +108,7 @@
         <service
             android:name=".PluginAccessibilityService"
             android:exported="true"
-            android:label="AgaBridge Uzaktan Dokunma"
+            android:label="@string/ui_agabridge_remote_touch"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -71,7 +121,7 @@
         <service
             android:name=".PluginNotificationListener"
             android:exported="true"
-            android:label="AgaBridge Bildirim ve Medya Eklentisi"
+            android:label="@string/ui_agabridge_notifications_and_media"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

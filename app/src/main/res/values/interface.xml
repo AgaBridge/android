@@ -1,0 +1,401 @@
+<resources>
+    <string name="language_label">Dil</string>
+    <string name="ui_1_choose_computer" formatted="false">"1. Bilgisayar Seç"</string>
+    <string name="ui_2_pairing_code" formatted="false">"2. Eşleştirme Kodu"</string>
+    <string name="ui_4_way_control" formatted="false">"4 yönlü tuş"</string>
+    <string name="ui_6_digit_code" formatted="false">"6 Haneli Kod"</string>
+    <string name="ui_a_button" formatted="false">"A Tuşu"</string>
+    <string name="ui_accent_color" formatted="false">"Vurgu Rengi"</string>
+    <string name="ui_accent_color_364" formatted="false">"Vurgu rengi"</string>
+    <string name="ui_active" formatted="false">"Aktif"</string>
+    <string name="ui_active_encrypted_h_264_stream" formatted="false">"Aktif · Şifreli H.264 canlı yayınlanıyor"</string>
+    <string name="ui_active_in_background" formatted="false">" (arka plan aktif)"</string>
+    <string name="ui_add" formatted="false">"+ Ekle"</string>
+    <string name="ui_add_item_or_shortcut" formatted="false">"Sahneye Öğe / Kısayol Ekle"</string>
+    <string name="ui_add_keyboard_shortcuts_as_buttons_on_custom_gamepa" formatted="false">"Oluşturduğun klavye kısayollarını özel oyun kolu düzenlerine buton olarak ekleyebilirsin."</string>
+    <string name="ui_add_shortcut" formatted="false">"+ Kısayol Ekle"</string>
+    <string name="ui_aes_256_encrypted_bluetooth" formatted="false">"AES-256 Şifreli · Bluetooth"</string>
+    <string name="ui_aes_256_encrypted_wi_fi" formatted="false">"AES-256 Şifreli · Wi-Fi"</string>
+    <string name="ui_agabridge_background_connection" formatted="false">"AgaBridge Arka Plan Bağlantısı"</string>
+    <string name="ui_agabridge_screen_mirroring" formatted="false">"AgaBridge Ekran Yansıtma"</string>
+    <string name="ui_aim_fire" formatted="false">"Nişan &amp; Ateş"</string>
+    <string name="ui_align_qr_code_in_frame" formatted="false">"QR Kodu Kareye Hizalayın"</string>
+    <string name="ui_allow_access" formatted="false">"İzni Aç"</string>
+    <string name="ui_allow_access_to_forward_app_notifications_to_your" formatted="false">"Uygulama bildirimlerini bilgisayara aktarmak için izin gerekir."</string>
+    <string name="ui_allow_accessibility_access_for_touch_scrolling_and" formatted="false">"Dokunma, kaydırma ve geri tuşu için Erişilebilirlik izni gerekir."</string>
+    <string name="ui_allow_notification_access_to_forward_whatsapp_sms" formatted="false">"WhatsApp, SMS ve uygulama bildirimlerini bilgisayara iletmek için bildirim erişimi gerekir."</string>
+    <string name="ui_amber_circle" formatted="false">"Kehribar Daire"</string>
+    <string name="ui_apply" formatted="false">"Uygula"</string>
+    <string name="ui_b_button" formatted="false">"B Tuşu"</string>
+    <string name="ui_back_menu" formatted="false">"Geri / Menü"</string>
+    <string name="ui_background_time_expired_open_agabridge_to_continue" formatted="false">"Arka plan çalışma süresi doldu; devam etmek için uygulamayı açın."</string>
+    <string name="ui_basic" formatted="false">"Temel"</string>
+    <string name="ui_blank" formatted="false">"Boş başlangıç"</string>
+    <string name="ui_blue" formatted="false">"Mavi"</string>
+    <string name="ui_blue_circle" formatted="false">"Mavi Daire"</string>
+    <string name="ui_bluetooth_and_code" formatted="false">"Bluetooth ve kod  ›"</string>
+    <string name="ui_bluetooth_connected_wi_fi_required" formatted="false">"Bluetooth bağlı — Wi-Fi bağlantısı gereklidir"</string>
+    <string name="ui_bluetooth_connection_permission_required" formatted="false">"Bluetooth bağlantı izni gerekiyor."</string>
+    <string name="ui_bluetooth_is_off" formatted="false">"Bluetooth kapalı."</string>
+    <string name="ui_bluetooth_is_off_turn_it_on_to_connect" formatted="false">"Bluetooth kapalı. Bağlanmak için Bluetooth\'u açın."</string>
+    <string name="ui_bluetooth_is_unavailable_on_this_device" formatted="false">"Bu cihazda Bluetooth desteği bulunamadı."</string>
+    <string name="ui_bluetooth_pairing_permission_required" formatted="false">"Bluetooth eşleştirme için izin gerekiyor."</string>
+    <string name="ui_bluetooth_permission_required" formatted="false">"Bluetooth ile bağlanmak için izin gerekiyor."</string>
+    <string name="ui_bluetooth_permission_required_63" formatted="false">"Bluetooth izni gerekiyor."</string>
+    <string name="ui_bluetooth_scan_permission_required" formatted="false">"Yakındaki cihazları taramak için Bluetooth tarama izni gerekiyor."</string>
+    <string name="ui_bluetooth_scan_permission_required_65" formatted="false">"Bluetooth tarama izni gerekiyor."</string>
+    <string name="ui_bt_settings" formatted="false">"BT Ayarları"</string>
+    <string name="ui_camera" formatted="false">"Kamera"</string>
+    <string name="ui_camera_area" formatted="false">"Kamera Alanı"</string>
+    <string name="ui_camera_area_drag" formatted="false">"KAMERA ALANI (sürükle)"</string>
+    <string name="ui_camera_area_sensitivity" formatted="false">"Kamera Alanı Hassasiyeti"</string>
+    <string name="ui_camera_permission_is_required_to_scan_qr_codes" formatted="false">"QR kod taramak için kamera izni gerekiyor."</string>
+    <string name="ui_cancel" formatted="false">"İptal Et"</string>
+    <string name="ui_cancel_196" formatted="false">"İptal"</string>
+    <string name="ui_cancel_connection" formatted="false">"Bağlantıyı İptal Et"</string>
+    <string name="ui_cannot_create_file_in_downloads" formatted="false">"Downloads klasöründe dosya oluşturulamadı."</string>
+    <string name="ui_cannot_open_bluetooth_settings" formatted="false">"Bluetooth ayarları açılamadı."</string>
+    <string name="ui_cannot_open_screen_sharing_prompt" formatted="false">"Ekran paylaşımı onayı açılamadı."</string>
+    <string name="ui_cannot_read_file" formatted="false">"Dosya okunamadı."</string>
+    <string name="ui_cannot_receive_file" formatted="false">"Dosya alınamadı: "</string>
+    <string name="ui_cannot_send_file" formatted="false">"Dosya gönderilemedi: "</string>
+    <string name="ui_cannot_start_bluetooth_scan" formatted="false">"Bluetooth taraması başlatılamadı."</string>
+    <string name="ui_cannot_start_screen_sharing" formatted="false">"Ekran paylaşımı başlatılamadı."</string>
+    <string name="ui_cannot_start_screen_sharing_service" formatted="false">"Ekran paylaşımı ön plan servisi başlatılamadı."</string>
+    <string name="ui_choose_a_computer_to_connect_to" formatted="false">"Lütfen bağlanmak istediğin bilgisayarı seç."</string>
+    <string name="ui_choose_a_file_on_your_phone_to_send_to_downloads_a" formatted="false">"Telefondan fotoğraf, belge, APK veya herhangi bir dosyayı seçip masaüstünün İndirilenler/AgaBridge klasörüne gönderin."</string>
+    <string name="ui_choose_a_key_combination_and_add_it_as_a_gamepad_b" formatted="false">"Tuş kombinasyonunu seçip oyun kolu düzenine buton olarak ekleyebilirsin."</string>
+    <string name="ui_choose_and_send_file" formatted="false">"Dosya Seç ve Gönder"</string>
+    <string name="ui_choose_your_computer_and_enter_the_6_digit_code" formatted="false">"Önce yukarıdan bilgisayarını seç, ardından masaüstündeki 6 haneli kodu gir."</string>
+    <string name="ui_choose_your_computer_and_enter_the_6_digit_pairing" formatted="false">"Bilgisayarını seç, masaüstündeki 6 haneli eşleştirme kodunu gir ve bağlan."</string>
+    <string name="ui_circle" formatted="false">"Daire"</string>
+    <string name="ui_clear" formatted="false">"Temizle"</string>
+    <string name="ui_clipboard" formatted="false">"Pano"</string>
+    <string name="ui_clipboard_history" formatted="false">"Pano Geçmişi"</string>
+    <string name="ui_close" formatted="false">"Kapat"</string>
+    <string name="ui_computer" formatted="false">"Bilgisayar"</string>
+    <string name="ui_computer_not_paired_scan_and_select_it_from_the_li" formatted="false">"Bilgisayar eşli cihazlarda bulunamadı; listeden seçip tarayabilirsiniz."</string>
+    <string name="ui_computer_rejected_the_video_stream" formatted="false">"Masaüstü video akışını reddetti."</string>
+    <string name="ui_connect" formatted="false">"Bağlan"</string>
+    <string name="ui_connect_to_a_computer_first" formatted="false">"Önce masaüstüne bağlanın."</string>
+    <string name="ui_connect_to_a_computer_first_113" formatted="false">"Önce masaüstüne bağlanın"</string>
+    <string name="ui_connect_to_ncomputer" formatted="false">"Bilgisayara\nbağlan"</string>
+    <string name="ui_connect_to_your_computer_before_sending_a_file" formatted="false">"Dosya göndermek için önce masaüstüne bağlanın."</string>
+    <string name="ui_connect_to_your_computer_to_control_media" formatted="false">"Medya kontrolü için önce bilgisayara bağlan."</string>
+    <string name="ui_connect_via_bluetooth" formatted="false">"Bluetooth ile Bağlan"</string>
+    <string name="ui_connect_via_qr_or_a_new_code" formatted="false">" Lütfen QR veya yeni kod ile bağlanın."</string>
+    <string name="ui_connect_with_code" formatted="false">"Kodla Bağlan"</string>
+    <string name="ui_connected" formatted="false">"Bağlı: "</string>
+    <string name="ui_connected_154" formatted="false">" ile bağlantı kuruldu."</string>
+    <string name="ui_connected_device" formatted="false">"Bağlı cihaz: "</string>
+    <string name="ui_connected_via_bluetooth" formatted="false">" ile Bluetooth bağlantısı kuruldu."</string>
+    <string name="ui_connecting" formatted="false">"Bağlanıyor..."</string>
+    <string name="ui_connecting_135" formatted="false">" ile bağlantı kuruluyor..."</string>
+    <string name="ui_connecting_149" formatted="false">") ile bağlantı kuruluyor..."</string>
+    <string name="ui_connecting_97" formatted="false">"Bağlanıyor…"</string>
+    <string name="ui_connecting_via_bluetooth" formatted="false">" ile Bluetooth bağlantısı kuruluyor..."</string>
+    <string name="ui_connection" formatted="false">"Bağlantı"</string>
+    <string name="ui_connection_canceled" formatted="false">"Bağlantı iptal edildi."</string>
+    <string name="ui_connection_error" formatted="false">"Bağlantı hatası"</string>
+    <string name="ui_console" formatted="false">"Konsol"</string>
+    <string name="ui_console_buttons" formatted="false">"Konsol Tuşları"</string>
+    <string name="ui_console_gta_and_pubg_are_presets_create_a_layout_t" formatted="false">"Konsol, GTA ve PUBG hazır paketlerdir. Yeni düzen oluşturup tuşları ve kısayolları istediğin yere sürükleyebilirsin."</string>
+    <string name="ui_control_from_computer" formatted="false">"Bilgisayardan Dokunma Kontrolü"</string>
+    <string name="ui_controls" formatted="false">" kontrol öğesi"</string>
+    <string name="ui_copied_to_phone_clipboard" formatted="false">"Telefon panosuna kopyalandı."</string>
+    <string name="ui_copy" formatted="false">"Kopyala"</string>
+    <string name="ui_copy_layout" formatted="false">" Düzenini Kopyala"</string>
+    <string name="ui_copy_this_preset_and_open_the_editor" formatted="false">"Hazır paketten bir kopya oluşturup düzenleyiciye geç."</string>
+    <string name="ui_could_not_be_saved_on_desktop" formatted="false">" masaüstünde kaydedilemedi."</string>
+    <string name="ui_could_not_be_sent" formatted="false">" gönderilemedi."</string>
+    <string name="ui_could_not_finish_file" formatted="false">"Dosya tamamlanamadı: "</string>
+    <string name="ui_could_not_open_agabridge_plugin" formatted="false">"AgaBridge Eklenti açılamadı."</string>
+    <string name="ui_could_not_scan_qr" formatted="false">"QR okunamadı: "</string>
+    <string name="ui_could_not_start_pairing_try_bluetooth_settings" formatted="false">"Bluetooth eşleştirmesi başlatılamadı. BT Ayarlarından eşleştirmeyi deneyin."</string>
+    <string name="ui_custom" formatted="false">" (Özel)"</string>
+    <string name="ui_custom_254" formatted="false">"Özel "</string>
+    <string name="ui_custom_44" formatted="false">" Özel"</string>
+    <string name="ui_d_pad" formatted="false">"D-Pad (Yön)"</string>
+    <string name="ui_d_pad_306" formatted="false">"D-Pad Yön"</string>
+    <string name="ui_default" formatted="false">" (Varsayılan)"</string>
+    <string name="ui_delete" formatted="false">"Sil"</string>
+    <string name="ui_desktop" formatted="false">"Masaüstü"</string>
+    <string name="ui_desktop_connection" formatted="false">"Masaüstü Bağlantısı"</string>
+    <string name="ui_desktop_media" formatted="false">"Bilgisayarda Çalan Medya"</string>
+    <string name="ui_desktop_notification" formatted="false">"Masaüstü Bildirimi"</string>
+    <string name="ui_desktop_notifications" formatted="false">"Masaüstü Bildirimleri"</string>
+    <string name="ui_desktop_notifications_phone_calls_and_app_alerts_w" formatted="false">"Henüz senkronize edilen bir bildirim yok. Bilgisayardan gelen bildirimler ve telefondan aktarılan aramalar/uygulama bildirimleri burada görünür."</string>
+    <string name="ui_desktop_shortcut" formatted="false">"Masaüstü Kısayolu"</string>
+    <string name="ui_device_not_paired_enter_the_code_and_confirm_syste" formatted="false">"Bu cihaz henüz eşli değil. 6 haneli kodu girip devam et; önce sistem eşleştirmesi istenecek."</string>
+    <string name="ui_devices_found" formatted="false">" cihaz bulundu)."</string>
+    <string name="ui_disconnect" formatted="false">"Bağlantıyı Kes"</string>
+    <string name="ui_disconnect_197" formatted="false">"Evet, Kes"</string>
+    <string name="ui_disconnect_334" formatted="false">"Kes"</string>
+    <string name="ui_disconnect_from_your_computer" formatted="false">"Masaüstü ile aktif bağlantıyı kesmek istediğine emin misin?"</string>
+    <string name="ui_disconnected" formatted="false">"Bağlı değil"</string>
+    <string name="ui_display_label" formatted="false">"Görünen Etiket"</string>
+    <string name="ui_download" formatted="false">"İndir"</string>
+    <string name="ui_download_failed" formatted="false">"İndirme başarısız: "</string>
+    <string name="ui_downloaded" formatted="false">"İndirildi"</string>
+    <string name="ui_dragging" formatted="false">"Sürükleniyor"</string>
+    <string name="ui_driving_camera" formatted="false">"Sürüş &amp; Kamera"</string>
+    <string name="ui_e_g_482_910" formatted="false">"Ör. 482-910"</string>
+    <string name="ui_e_g_quick_save_map_inventory" formatted="false">"Ör. Hızlı Kayıt, Harita, Envanter"</string>
+    <string name="ui_e_g_skyrim_ets_2" formatted="false">"Ör. Skyrim, ETS 2"</string>
+    <string name="ui_e_g_skyrim_ets_2_custom" formatted="false">"Ör. Skyrim, ETS 2, Özel"</string>
+    <string name="ui_edit" formatted="false">"Düzenle"</string>
+    <string name="ui_enable_control_in_the_desktop_gamepad_tab" formatted="false">"Masaüstündeki Oyun Kolu sekmesinden kontrolü açın."</string>
+    <string name="ui_enable_control_in_the_desktop_remote_mouse_tab" formatted="false">"Masaüstündeki Uzak Fare sekmesinden kontrolü açın."</string>
+    <string name="ui_enable_gamepad_on_your_computer" formatted="false">"Masaüstünden Oyun Kolu iznini açın"</string>
+    <string name="ui_enable_remote_mouse_on_your_computer" formatted="false">"Masaüstünden Uzak Fare iznini açın"</string>
+    <string name="ui_enter_a_valid_port" formatted="false">"Geçerli bir port numarası girin."</string>
+    <string name="ui_enter_text_to_send" formatted="false">"Göndermek için metin yazın."</string>
+    <string name="ui_enter_the_6_digit_code_from_the_bluetooth_tab" formatted="false">" ekranındaki Bluetooth sekmesinde görünen 6 haneli kodu gir."</string>
+    <string name="ui_enter_the_6_digit_code_shown_on_your_computer" formatted="false">"Masaüstündeki 6 haneli eşleştirme kodunu girin."</string>
+    <string name="ui_enter_the_6_digit_pairing_code" formatted="false">"Masaüstündeki 6 haneli eşleştirme kodunu gir."</string>
+    <string name="ui_enter_the_code_from_the_bluetooth_tab_on_your_comp" formatted="false">"Masaüstündeki AgaBridge Bluetooth sekmesinde görünen 6 haneli kodu gir."</string>
+    <string name="ui_enter_the_current_6_digit_code_shown_here" formatted="false">" ekranındaki güncel 6 haneli kodu gir."</string>
+    <string name="ui_enter_your_computer_ip_address" formatted="false">"Masaüstü IP adresini girin."</string>
+    <string name="ui_file" formatted="false">"Dosya"</string>
+    <string name="ui_file_exceeds_the_2_gb_limit" formatted="false">"Dosya boyutu sınırı (2 GB) aşıyor: "</string>
+    <string name="ui_file_exceeds_the_2_gb_limit_160" formatted="false">"Dosya boyutu izin verilen sınırı (2 GB) aştı."</string>
+    <string name="ui_file_not_found_in_cache" formatted="false">"Dosya önbellekte bulunamadı."</string>
+    <string name="ui_file_ready_it_will_be_sent_when_connected" formatted="false">"Paylaşılan dosya hazır; masaüstüne bağlanınca gönderilecek."</string>
+    <string name="ui_file_received" formatted="false">"Dosya geldi: "</string>
+    <string name="ui_file_received_tap_download_to_save" formatted="false">"Dosya geldi (İndir\'e basarak Downloads\'a kaydedin): "</string>
+    <string name="ui_file_transfer" formatted="false">"Dosya Aktarımı"</string>
+    <string name="ui_file_write_error" formatted="false">"Dosya yazma hatası: "</string>
+    <string name="ui_files" formatted="false">"Dosyalar"</string>
+    <string name="ui_files_from_your_computer_appear_here_tap_download" formatted="false">"Masaüstünden gönderilen dosyalar burada listelenir. İndir butonuna bastığınızda Downloads klasörüne kaydedilir."</string>
+    <string name="ui_flash_off" formatted="false">"Flaşı Kapat"</string>
+    <string name="ui_flash_on" formatted="false">"Flaşı Aç"</string>
+    <string name="ui_found" formatted="false">"Bulundu: "</string>
+    <string name="ui_from_phone_to_computer" formatted="false">"Telefondan bilgisayara"</string>
+    <string name="ui_gamepad" formatted="false">"Oyun Kolu"</string>
+    <string name="ui_gamepad_394" formatted="false">"Oyun kolu"</string>
+    <string name="ui_gamepad_active" formatted="false">"Kol Aktif"</string>
+    <string name="ui_gamepad_and_network" formatted="false">"Oyun Kolu ve Ağ Ayarları"</string>
+    <string name="ui_gamepad_button" formatted="false">"Oyun Kolu Tuşu"</string>
+    <string name="ui_gamepad_layouts" formatted="false">"Oyun Kolu Düzenleri"</string>
+    <string name="ui_green_circle" formatted="false">"Yeşil Daire"</string>
+    <string name="ui_hide_options" formatted="false">"Seçenekleri gizle  ↑"</string>
+    <string name="ui_hide_other_paired_devices" formatted="false">"Diğer eşli cihazları gizle"</string>
+    <string name="ui_home" formatted="false">"Ana Sayfa"</string>
+    <string name="ui_home_326" formatted="false">"Ana sayfa"</string>
+    <string name="ui_idle" formatted="false">"Boşta"</string>
+    <string name="ui_install_agabridge_plugin_apk_for_notifications_cal" formatted="false">"İsteğe bağlı AgaBridge Eklenti kurulu değil. Bildirim, arama ve telefon medyası aktarımı için AgaBridge-Plugin.apk kurabilirsiniz."</string>
+    <string name="ui_install_agabridge_plugin_apk_for_remote_touch_you" formatted="false">"Bilgisayardan dokunabilmek için isteğe bağlı AgaBridge-Plugin.apk eklentisini kurun. Eklenti olmadan da ekranı izleyebilirsiniz."</string>
+    <string name="ui_install_the_optional_agabridge_plugin_apk_for_this" formatted="false">"Bu özellik için isteğe bağlı AgaBridge-Plugin.apk eklentisini kurun."</string>
+    <string name="ui_ip_e_g_192_168_1_10" formatted="false">"IP (ör. 192.168.1.10)"</string>
+    <string name="ui_item_properties" formatted="false">"Öğe Özellikleri"</string>
+    <string name="ui_keeps_the_clipboard_and_file_connection_active_in" formatted="false">"Masaüstü ile pano ve dosya bağlantısını arka planda açık tutar."</string>
+    <string name="ui_key_label" formatted="false">"Tuş etiketi"</string>
+    <string name="ui_keyboard" formatted="false">"Klavye"</string>
+    <string name="ui_l3_press" formatted="false">"L3 Basış"</string>
+    <string name="ui_last_connected" formatted="false">"Son Bağlanılan"</string>
+    <string name="ui_latency_display_disabled" formatted="false">"Canlı gecikme göstergesi kapatıldı."</string>
+    <string name="ui_latency_display_enabled" formatted="false">"Canlı gecikme göstergesi açıldı."</string>
+    <string name="ui_latency_off" formatted="false">"Gecikme: Kapalı"</string>
+    <string name="ui_latest_clipboard" formatted="false">"Son Pano"</string>
+    <string name="ui_layout" formatted="false">"Düzen: "</string>
+    <string name="ui_layout_359" formatted="false">"Düzen"</string>
+    <string name="ui_layout_name" formatted="false">"Düzen Adı"</string>
+    <string name="ui_left_click" formatted="false">"Sol Tık"</string>
+    <string name="ui_left_stick" formatted="false">"Sol Analog"</string>
+    <string name="ui_left_stick_l" formatted="false">"Sol Analog (L)"</string>
+    <string name="ui_left_trigger" formatted="false">"Sol Tetik"</string>
+    <string name="ui_left_trigger_lt" formatted="false">"Sol Tetik (LT)"</string>
+    <string name="ui_look_axis" formatted="false">"Bakış ekseni"</string>
+    <string name="ui_lt_trigger" formatted="false">"LT Tetik"</string>
+    <string name="ui_main_key" formatted="false">"Ana Tuş"</string>
+    <string name="ui_media" formatted="false">"Medya"</string>
+    <string name="ui_mediaprojection_unavailable" formatted="false">"MediaProjection desteklenmiyor."</string>
+    <string name="ui_menu" formatted="false">"Menü"</string>
+    <string name="ui_mirror_your_phone" formatted="false">"Telefonu yansıt"</string>
+    <string name="ui_mirroring_requires_wi_fi" formatted="false">"Ekran yansıtma yalnızca Wi-Fi bağlantısında çalışır."</string>
+    <string name="ui_mirroring_requires_wi_fi_132" formatted="false">"Ekran yansıtma yalnızca Wi-Fi bağlantısında başlatılabilir."</string>
+    <string name="ui_mirroring_stopped" formatted="false">"Ekran yansıtma durduruldu."</string>
+    <string name="ui_modifiers_optional" formatted="false">"Değiştirici Tuşlar (Opsiyonel)"</string>
+    <string name="ui_movement_axis" formatted="false">"Hareket ekseni"</string>
+    <string name="ui_name_your_layout_and_choose_a_template" formatted="false">"Düzenine bir ad ver ve başlangıç şablonunu seç."</string>
+    <string name="ui_nearby_devices" formatted="false">"Yakındaki Cihazlar"</string>
+    <string name="ui_new" formatted="false">"Yeni"</string>
+    <string name="ui_new_clipboard" formatted="false">"Yeni pano: "</string>
+    <string name="ui_new_desktop_shortcut" formatted="false">"Yeni Masaüstü Kısayolu"</string>
+    <string name="ui_new_gamepad_layout" formatted="false">"Yeni Oyun Kolu Düzeni"</string>
+    <string name="ui_new_layout" formatted="false">"+ Yeni Düzen"</string>
+    <string name="ui_new_layout_name" formatted="false">"Yeni düzen adı"</string>
+    <string name="ui_new_text" formatted="false">"Yeni metin"</string>
+    <string name="ui_next" formatted="false">"Sonraki"</string>
+    <string name="ui_no_clipboard_items_yet" formatted="false">"Henüz pano öğesi yok."</string>
+    <string name="ui_no_clipboard_text_to_send" formatted="false">"Panoda gönderilecek metin yok."</string>
+    <string name="ui_no_custom_shortcuts_yet" formatted="false">"Henüz özel kısayol tanımlanmadı."</string>
+    <string name="ui_no_desktop_notifications_yet" formatted="false">"Bilgisayardan henüz bildirim gelmedi."</string>
+    <string name="ui_no_files_received_yet" formatted="false">"Henüz alınan dosya yok."</string>
+    <string name="ui_no_new_devices_make_sure_your_computer_is_discover" formatted="false">"Yeni cihaz bulunamadı. Bilgisayarın Bluetooth görünürlüğü açık olmalı."</string>
+    <string name="ui_no_notification_text" formatted="false">"Bildirim metni yok."</string>
+    <string name="ui_no_paired_devices_scan_nearby_or_open_bluetooth_se" formatted="false">"Eşleştirilmiş cihaz bulunamadı. Aşağıdan yakındaki cihazları tarayabilir veya BT ayarlarını açabilirsin."</string>
+    <string name="ui_no_paired_devices_scan_or_pair_in_bluetooth_settin" formatted="false">"Eşleştirilmiş cihaz görünmüyor. Yukarıdan \"Tara\" ile bilgisayarını bulabilir veya BT Ayarları\'ndan eşleştirebilirsin."</string>
+    <string name="ui_no_synced_clipboard_items_yet" formatted="false">"Henüz senkronize edilen pano öğesi yok."</string>
+    <string name="ui_no_synced_clipboard_items_yet_349" formatted="false">"Henüz senkronize edilmiş pano öğesi yok."</string>
+    <string name="ui_no_text_on_phone_clipboard" formatted="false">"Telefon panosunda metin bulunamadı."</string>
+    <string name="ui_nothing_playing" formatted="false">"Şu an çalan medya yok"</string>
+    <string name="ui_notification_access" formatted="false">"Bildirim Erişimi"</string>
+    <string name="ui_notification_details" formatted="false">"Bildirim detayı"</string>
+    <string name="ui_notification_history" formatted="false">"Bildirim Geçmişi ("</string>
+    <string name="ui_notification_history_0" formatted="false">"Bildirim Geçmişi (0)"</string>
+    <string name="ui_notification_sync" formatted="false">"Bildirim Senkronizasyonu"</string>
+    <string name="ui_notifications" formatted="false">"Bildirimler"</string>
+    <string name="ui_notifications_117" formatted="false">"Bildirimler · "</string>
+    <string name="ui_ok" formatted="false">"Tamam"</string>
+    <string name="ui_open_agabridge_on_your_computer_and_select_it_here" formatted="false">"Masaüstünde AgaBridge açıkken bağlanmak istediğin bilgisayarı seç."</string>
+    <string name="ui_open_agabridge_on_your_computer_for_automatic_disc" formatted="false">"Masaüstü açıldığında otomatik algılanır veya QR/kod ile bağlanabilirsiniz."</string>
+    <string name="ui_open_editor" formatted="false">"Düzenleyiciyi Aç"</string>
+    <string name="ui_open_plugin" formatted="false">"Eklentiyi Aç"</string>
+    <string name="ui_orange" formatted="false">"Turuncu"</string>
+    <string name="ui_pair" formatted="false">"Eşleştir"</string>
+    <string name="ui_pair_and_connect" formatted="false">"Eşleştir ve Bağlan"</string>
+    <string name="ui_pair_bluetooth_first_then_connect_with_the_6_digit" formatted="false">"Önce Bluetooth eşleştirmesi yapılacak, ardından girilen 6 haneli kodla bağlanılacak."</string>
+    <string name="ui_paired" formatted="false">"Eşli"</string>
+    <string name="ui_paired_connecting" formatted="false">"Bluetooth eşleşti, bağlanılıyor..."</string>
+    <string name="ui_pairing_canceled" formatted="false">"Bluetooth eşleştirmesi iptal edildi."</string>
+    <string name="ui_pairing_code" formatted="false">"Eşleştirme Kodu"</string>
+    <string name="ui_pairing_code_e_g_482_910" formatted="false">"Eşleştirme Kodu (ör. 482-910)"</string>
+    <string name="ui_pairing_code_must_be_6_digits" formatted="false">"Eşleştirme kodu 6 rakam olmalı ("</string>
+    <string name="ui_pairing_code_or_session_rejected" formatted="false">"Eşleştirme kodu veya oturum reddedildi."</string>
+    <string name="ui_paused" formatted="false">"Duraklatıldı"</string>
+    <string name="ui_phone" formatted="false">"Telefon"</string>
+    <string name="ui_phone_and_computer" formatted="false">"Telefon ve bilgisayar"</string>
+    <string name="ui_phone_clipboard_is_empty" formatted="false">"Telefon panosu şu an boş."</string>
+    <string name="ui_phone_clipboard_is_empty_2" formatted="false">"Telefon panosu boş."</string>
+    <string name="ui_pill_rectangle" formatted="false">"Kapsül / Dikdörtgen"</string>
+    <string name="ui_play_or_pause" formatted="false">"Oynat veya Duraklat"</string>
+    <string name="ui_playing" formatted="false">"● Çalıyor"</string>
+    <string name="ui_playing_media" formatted="false">"Medya oynatılıyor"</string>
+    <string name="ui_plugin_active_forwarding_notifications_and_media" formatted="false">"Eklenti aktif — uygulama bildirimleri ve telefon medyası bilgisayara aktarılıyor."</string>
+    <string name="ui_plugin_active_touch_scrolling_and_back_navigation" formatted="false">"Eklenti aktif — masaüstünden dokunma, kaydırma ve geri tuşu çalışıyor."</string>
+    <string name="ui_plugin_installed_allow_notification_and_media_acce" formatted="false">"AgaBridge Eklenti kurulu; bildirim ve medya erişimini eklenti içinden açın."</string>
+    <string name="ui_plugin_installed_enable_touch_control_in_the_plugi" formatted="false">"AgaBridge Eklenti kurulu; dokunma kontrolünü eklenti içinden açın."</string>
+    <string name="ui_plugin_missing" formatted="false">"Eklenti Yok"</string>
+    <string name="ui_preparing_desktop_connection" formatted="false">"Masaüstü bağlantısı hazırlanıyor..."</string>
+    <string name="ui_preset" formatted="false">" (Hazır)"</string>
+    <string name="ui_previous" formatted="false">"Önceki"</string>
+    <string name="ui_properties" formatted="false">"Özellik"</string>
+    <string name="ui_purple" formatted="false">"Mor"</string>
+    <string name="ui_r3_press" formatted="false">"R3 Basış"</string>
+    <string name="ui_ready_h_264_aes_256_encrypted" formatted="false">"Hazır · H.264 AES-256 Şifreli"</string>
+    <string name="ui_received_files" formatted="false">"Alınan Dosyalar"</string>
+    <string name="ui_receiving" formatted="false">"Alınıyor %"</string>
+    <string name="ui_receiving_121" formatted="false">"Alınıyor: "</string>
+    <string name="ui_recent_desktop_notifications" formatted="false">"Bilgisayardan Son Bildirimler"</string>
+    <string name="ui_reconnect" formatted="false">"Tekrar Bağlan"</string>
+    <string name="ui_red_circle" formatted="false">"Kırmızı Daire"</string>
+    <string name="ui_remote_mouse" formatted="false">"Uzak Fare"</string>
+    <string name="ui_remote_mouse_393" formatted="false">"Uzak fare"</string>
+    <string name="ui_remote_mouse_active" formatted="false">"Uzak Fare Aktif"</string>
+    <string name="ui_remove" formatted="false">"Kaldır"</string>
+    <string name="ui_rename_layout" formatted="false">"Düzeni Yeniden Adlandır"</string>
+    <string name="ui_rename_your_layout" formatted="false">"Düzenine yeni bir isim ver."</string>
+    <string name="ui_reset_size_now_2fx_1_0x" formatted="false">"Boyutu Sıfırla (Şu an: %.2fx → 1.0x)"</string>
+    <string name="ui_resolution_dx_d_end_to_end_aes_256_gcm_encryption" formatted="false">"Yayın çözünürlüğü: %dx%d · Uçtan uca AES-256-GCM şifreli video kanalı aktif."</string>
+    <string name="ui_retrying" formatted="false">") ile yeniden deneniyor..."</string>
+    <string name="ui_right_click" formatted="false">"Sağ Tık"</string>
+    <string name="ui_right_stick" formatted="false">"Sağ Analog"</string>
+    <string name="ui_right_stick_r" formatted="false">"Sağ Analog (R)"</string>
+    <string name="ui_right_trigger" formatted="false">"Sağ Tetik"</string>
+    <string name="ui_right_trigger_rt" formatted="false">"Sağ Tetik (RT)"</string>
+    <string name="ui_rt_trigger" formatted="false">"RT Tetik"</string>
+    <string name="ui_save" formatted="false">"Kaydet"</string>
+    <string name="ui_save_shortcut" formatted="false">"Kısayolu Kaydet"</string>
+    <string name="ui_saved" formatted="false">"Kayıtlı"</string>
+    <string name="ui_saved_on_desktop" formatted="false">" masaüstünde kaydedildi."</string>
+    <string name="ui_saved_shortcuts" formatted="false">"Kayıtlı Kısayollar"</string>
+    <string name="ui_saved_to_downloads" formatted="false">"İndirilenler (Downloads) klasörüne kaydedildi: "</string>
+    <string name="ui_scan" formatted="false">"Tara"</string>
+    <string name="ui_scan_a_qr_code_use_bluetooth_or_enter_an_ip_addres" formatted="false">"QR kod okutun, Bluetooth ile bağlanın veya IP ve kod girin."</string>
+    <string name="ui_scan_complete" formatted="false">"Tarama tamamlandı ("</string>
+    <string name="ui_scan_complete_237" formatted="false">"Tarama tamamlandı."</string>
+    <string name="ui_scan_nearby" formatted="false">"Yakındakileri Tara"</string>
+    <string name="ui_scan_qr_code" formatted="false">"QR kodu tara"</string>
+    <string name="ui_scan_the_qr_code_in_agabridge_on_your_computer" formatted="false">"Masaüstündeki AgaBridge QR kodunu okutun"</string>
+    <string name="ui_scanning" formatted="false">"Taranıyor..."</string>
+    <string name="ui_scanning_nearby_bluetooth_devices" formatted="false">"Yakındaki Bluetooth cihazları taranıyor..."</string>
+    <string name="ui_scanning_nearby_devices" formatted="false">"Yakındaki cihazlar taranıyor..."</string>
+    <string name="ui_screen" formatted="false">"Ekran"</string>
+    <string name="ui_screen_mirroring" formatted="false">"Ekran Yansıtma"</string>
+    <string name="ui_screen_mirroring_392" formatted="false">"Ekran yansıtma"</string>
+    <string name="ui_screen_mirroring_request" formatted="false">"Ekran Yansıtma İsteği"</string>
+    <string name="ui_screen_mirroring_unavailable_on_this_device" formatted="false">"Bu cihazda ekran yansıtma desteklenmiyor."</string>
+    <string name="ui_screen_sharing" formatted="false">"Ekran paylaşımı"</string>
+    <string name="ui_screen_sharing_permission_denied" formatted="false">"Ekran paylaşımı izni alınamadı."</string>
+    <string name="ui_screen_sharing_stopped_by_the_system" formatted="false">"Ekran paylaşımı sistem tarafından durduruldu."</string>
+    <string name="ui_screen_stream_interrupted" formatted="false">"Ekran akışı kesildi: "</string>
+    <string name="ui_searching_for_desktop" formatted="false">"Masaüstü aranıyor..."</string>
+    <string name="ui_select" formatted="false">"Seç"</string>
+    <string name="ui_select_an_item_to_edit_first" formatted="false">"Önce düzenlemek istediğin öğeye dokun."</string>
+    <string name="ui_select_item" formatted="false">"Öğe seçin"</string>
+    <string name="ui_selected" formatted="false">" seçildi."</string>
+    <string name="ui_selected_key" formatted="false">"Seçili Tuş: "</string>
+    <string name="ui_send" formatted="false">"Gönder"</string>
+    <string name="ui_send_and_receive_files" formatted="false">"Dosya gönder ve al"</string>
+    <string name="ui_send_clipboard" formatted="false">"Panoyu Gönder"</string>
+    <string name="ui_send_clipboard_345" formatted="false">"Panoyu gönder"</string>
+    <string name="ui_send_phone_notifications_to_computer" formatted="false">"Telefon bildirimlerini bilgisayara gönder"</string>
+    <string name="ui_send_to_computer" formatted="false">"Bilgisayara gönder"</string>
+    <string name="ui_sending" formatted="false">"Gönderiliyor %"</string>
+    <string name="ui_sending_122" formatted="false">"Gönderiliyor: "</string>
+    <string name="ui_sent_to_desktop" formatted="false">"Masaüstüne gönderildi."</string>
+    <string name="ui_session_saved_leave_blank_to_reuse_it_or_enter_a_n" formatted="false">"Bu bilgisayar için kayıtlı oturum mevcut. Boş bırakıp devam edebilir veya yeni 6 haneli kod girebilirsin."</string>
+    <string name="ui_settings" formatted="false">"Ayarlar"</string>
+    <string name="ui_shape" formatted="false">"Görünüm Şekli"</string>
+    <string name="ui_sharing_your_encrypted_screen_with_your_computer" formatted="false">"Telefon ekranı bilgisayara şifreli aktarılıyor"</string>
+    <string name="ui_shortcut_name" formatted="false">"Kısayol Adı"</string>
+    <string name="ui_shortcut_saved" formatted="false">"Kısayol kaydedildi: "</string>
+    <string name="ui_shortcuts" formatted="false">"Kısayollar"</string>
+    <string name="ui_show_desktop_alerts" formatted="false">"Bilgisayar bildirimlerini uyar olarak göster"</string>
+    <string name="ui_show_network_latency_ms" formatted="false">"Canlı ağ gecikmesini (ms) göster"</string>
+    <string name="ui_show_other_paired_devices" formatted="false">"Diğer eşli cihazları göster (+"</string>
+    <string name="ui_shown_while_sharing_your_encrypted_phone_screen" formatted="false">"Telefon ekranı bilgisayara şifreli olarak aktarılırken gösterilir."</string>
+    <string name="ui_shows_synced_notifications_from_your_computer" formatted="false">"Bilgisayardan senkronize edilen bildirimleri gösterir."</string>
+    <string name="ui_size_will_reset_to_1_00x_when_saved" formatted="false">"Kaydedince boyut 1.00x olacak"</string>
+    <string name="ui_speed_1_0x" formatted="false">"Hız: 1.0x"</string>
+    <string name="ui_speed_1fx" formatted="false">"Hız: %.1fx"</string>
+    <string name="ui_standard_xbox" formatted="false">"Standart Xbox"</string>
+    <string name="ui_start" formatted="false">"Başlat"</string>
+    <string name="ui_start_mirroring" formatted="false">"Yansıtmayı Başlat"</string>
+    <string name="ui_sticks_d_pad_and_camera" formatted="false">"Analog, D-Pad ve Kamera"</string>
+    <string name="ui_stop" formatted="false">"Durdur"</string>
+    <string name="ui_stop_mirroring" formatted="false">"Yansıtmayı Durdur"</string>
+    <string name="ui_tap_a_control_to_add_it_then_position_it_on_the_ca" formatted="false">"Eklemek istediğin kontrole dokun, ardından sahnede konumlandır."</string>
+    <string name="ui_tap_or_drag_an_item_or_choose_add" formatted="false">"Bir öğeye dokunun, sürükleyin veya üstten + Ekle seçin"</string>
+    <string name="ui_template" formatted="false">"Başlangıç Şablonu"</string>
+    <string name="ui_text_ready_send_it_once_connected" formatted="false">"Paylaşılan metin hazır; bağlantı kurulunca gönderebilirsiniz."</string>
+    <string name="ui_this_file_source_is_blocked_for_security" formatted="false">"Güvenlik nedeniyle bu dosya kaynağı desteklenmiyor."</string>
+    <string name="ui_this_phone" formatted="false">"Bu telefon"</string>
+    <string name="ui_too_many_simultaneous_transfers" formatted="false">"Eşzamanlı dosya aktarımı sınırı aşıldı."</string>
+    <string name="ui_top_left" formatted="false">"Üst Sol"</string>
+    <string name="ui_top_right" formatted="false">"Üst Sağ"</string>
+    <string name="ui_touch_look" formatted="false">"Dokunmatik bakış"</string>
+    <string name="ui_trying_wi_fi" formatted="false">" ile Wi-Fi üzerinden deneniyor..."</string>
+    <string name="ui_turn_on_bluetooth" formatted="false">"Lütfen telefonun Bluetooth özelliğini açın."</string>
+    <string name="ui_type_or_paste_text" formatted="false">"Metin yaz veya yapıştır…"</string>
+    <string name="ui_unexpected_file_size" formatted="false">"Dosya beklenen boyutta alınamadı."</string>
+    <string name="ui_unknown_device" formatted="false">"Bilinmeyen Cihaz"</string>
+    <string name="ui_use_saved_session" formatted="false">"Kayıtlı Oturumla Bağlan"</string>
+    <string name="ui_use_the_new_6_digit_pairing_code" formatted="false">"Girilen 6 haneli yeni eşleştirme kodu ile bağlanılacak."</string>
+    <string name="ui_view_all" formatted="false">"Tümünü Gör"</string>
+    <string name="ui_waiting_for_desktop" formatted="false">"Masaüstü bağlantısı bekleniyor"</string>
+    <string name="ui_waiting_for_desktop_128" formatted="false">"Masaüstü bekleniyor"</string>
+    <string name="ui_waiting_for_desktop_permission" formatted="false">"Masaüstünden izin bekleniyor"</string>
+    <string name="ui_waiting_for_pairing_approval" formatted="false">"Bluetooth eşleştirme onayı bekleniyor..."</string>
+    <string name="ui_waiting_for_permission" formatted="false">"İzin bekleniyor"</string>
+    <string name="ui_waiting_for_screen_sharing_permission" formatted="false">"Ekran paylaşımı izni bekleniyor..."</string>
+    <string name="ui_wants_to_view_your_screen_tap_to_approve" formatted="false">" ekranınızı görüntülemek istiyor. Onaylamak için dokunun."</string>
+    <string name="ui_was_not_confirmed_saved" formatted="false">" için kayıt onayı alınamadı."</string>
+    <string name="ui_when_off_desktop_notifications_only_appear_in_agab" formatted="false">"Kapalıyken telefon bildirim çubuğuna düşmez; AgaBridge Bildirimler sayfasında görünmeye devam eder."</string>
+    <string name="ui_when_off_media_sync_stays_active_but_phone_notific" formatted="false">"Kapalıyken telefon bildirimlerin PC\'ye iletilmez; medya senkronizasyonu çalışmaya devam eder."</string>
+    <string name="ui_wi_fi_only_video_uses_hardware_h_264_encoding_and" formatted="false">"Yalnızca Wi-Fi bağlantısında çalışır. Görüntü donanım H.264 ile kodlanıp uçtan uca AES-256-GCM şifreli olarak masaüstüne aktarılır."</string>
+    <string name="ui_x_button" formatted="false">"X Tuşu"</string>
+    <string name="ui_y_button" formatted="false">"Y Tuşu"</string>
+    <string name="ui_layout_saved">%1$s kaydedildi.</string>
+</resources>

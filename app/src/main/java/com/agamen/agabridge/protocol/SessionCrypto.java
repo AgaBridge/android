@@ -1,5 +1,8 @@
 package com.agamen.agabridge.protocol;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.util.Base64;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -69,11 +72,11 @@ public final class SessionCrypto {
             boolean isServer
     ) throws GeneralSecurityException {
         if (peerHelloPayload == null) {
-            throw new GeneralSecurityException("Bos KEY_EXCHANGE verisi.");
+            throw new GeneralSecurityException(uiText(R.string.message_empty_key_exchange_data));
         }
         String[] parts = peerHelloPayload.split("\\|", 2);
         if (parts.length != 2) {
-            throw new GeneralSecurityException("Gecersiz KEY_EXCHANGE formati.");
+            throw new GeneralSecurityException(uiText(R.string.message_invalid_key_exchange_format));
         }
         byte[] peerPubBytes;
         byte[] peerNonce;
@@ -81,10 +84,10 @@ public final class SessionCrypto {
             peerPubBytes = Base64.decode(parts[0].trim(), Base64.DEFAULT);
             peerNonce = Base64.decode(parts[1].trim(), Base64.DEFAULT);
         } catch (IllegalArgumentException ex) {
-            throw new GeneralSecurityException("Bozuk Base64 KEY_EXCHANGE verisi.", ex);
+            throw new GeneralSecurityException(uiText(R.string.message_invalid_base64_in_key_exchange), ex);
         }
         if (peerNonce.length < 16) {
-            throw new GeneralSecurityException("Gecersiz nonce uzunlugu.");
+            throw new GeneralSecurityException(uiText(R.string.message_invalid_nonce_length));
         }
 
         PublicKey peerPub = KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(peerPubBytes));
@@ -172,25 +175,25 @@ public final class SessionCrypto {
     public String decryptLine(String wireLine) throws GeneralSecurityException {
         synchronized (recvLock) {
             if (wireLine == null || !wireLine.startsWith(ENC_PREFIX)) {
-                throw new GeneralSecurityException("Sifresiz mesaj reddedildi.");
+                throw new GeneralSecurityException(uiText(R.string.message_unencrypted_message_rejected));
             }
             byte[] combined;
             try {
                 combined = Base64.decode(wireLine.substring(ENC_PREFIX.length()).trim(), Base64.DEFAULT);
             } catch (IllegalArgumentException ex) {
-                throw new GeneralSecurityException("Bozuk Base64 sifreli paket.", ex);
+                throw new GeneralSecurityException(uiText(R.string.message_invalid_base64_in_encrypted_packet), ex);
             }
             if (combined.length < IV_LEN + 16) {
-                throw new GeneralSecurityException("Bozuk sifreli paket.");
+                throw new GeneralSecurityException(uiText(R.string.message_invalid_encrypted_packet));
             }
             byte[] iv = Arrays.copyOfRange(combined, 0, IV_LEN);
             byte[] prefix = Arrays.copyOfRange(iv, 0, 4);
             long seq = ByteBuffer.wrap(iv, 4, 8).getLong();
             if (!Arrays.equals(expectedRecvPrefix, prefix)) {
-                throw new GeneralSecurityException("Gecersiz oturum IV on eki.");
+                throw new GeneralSecurityException(uiText(R.string.message_invalid_session_iv_prefix));
             }
             if (seq <= lastRecvSeq) {
-                throw new GeneralSecurityException("Tekrar oynatma (replay) paketi reddedildi.");
+                throw new GeneralSecurityException(uiText(R.string.message_replayed_packet_rejected));
             }
 
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -239,7 +242,7 @@ public final class SessionCrypto {
 
     private static byte[] buildBinaryIv(byte[] ivPrefix4, long seq) throws GeneralSecurityException {
         if (ivPrefix4 == null || ivPrefix4.length < 4) {
-            throw new GeneralSecurityException("Gecersiz ikili IV on eki.");
+            throw new GeneralSecurityException(uiText(R.string.message_invalid_binary_iv_prefix));
         }
         byte[] iv = new byte[IV_LEN];
         System.arraycopy(ivPrefix4, 0, iv, 0, 4);

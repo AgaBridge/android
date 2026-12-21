@@ -1,0 +1,5 @@
+<resources>
+    <color name="brand_navy">#10172B</color>
+    <item type="mipmap" name="ic_launcher">@mipmap/agabridge_blue</item>
+    <item type="mipmap" name="ic_launcher_round">@mipmap/agabridge_blue</item>
+</resources>

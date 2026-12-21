@@ -1,5 +1,8 @@
 package com.agamen.agabridge.protocol;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.net.Uri;
 import java.util.Locale;
 
@@ -77,11 +80,11 @@ public final class PairingPayload {
 
     public static PairingPayload parseQrUri(String rawUri) {
         if (rawUri == null || rawUri.trim().isEmpty()) {
-            throw new IllegalArgumentException("Bos QR icerigi.");
+            throw new IllegalArgumentException(uiText(R.string.message_empty_qr_code));
         }
         Uri uri = Uri.parse(rawUri.trim());
         if (!URI_SCHEME.equals(uri.getScheme()) || !URI_HOST.equals(uri.getHost())) {
-            throw new IllegalArgumentException("Gecersiz AgaBridge QR kodu.");
+            throw new IllegalArgumentException(uiText(R.string.message_invalid_agabridge_qr_code));
         }
 
         String modeRaw = uri.getQueryParameter("mode");
@@ -97,7 +100,7 @@ public final class PairingPayload {
 
         if ("bt".equalsIgnoreCase(modeRaw)) {
             if (cleanToken.isEmpty() && cleanCode.replace("-", "").isEmpty()) {
-                throw new IllegalArgumentException("Bluetooth QR icinde kod veya anahtar eksik.");
+                throw new IllegalArgumentException(uiText(R.string.message_bluetooth_qr_code_has_no_pairing_code_or_key));
             }
             String btRaw = uri.getQueryParameter("bt");
             String cleanBt = btRaw == null ? "" : btRaw.trim().toUpperCase(Locale.ROOT);
@@ -107,17 +110,17 @@ public final class PairingPayload {
         String host = uri.getQueryParameter("host");
         String portRaw = uri.getQueryParameter("port");
         if (host == null || host.trim().isEmpty()) {
-            throw new IllegalArgumentException("QR icinde sunucu adresi eksik.");
+            throw new IllegalArgumentException(uiText(R.string.message_qr_code_has_no_host_address));
         }
         if (portRaw == null || portRaw.trim().isEmpty()) {
-            throw new IllegalArgumentException("QR icinde port bilgisi eksik.");
+            throw new IllegalArgumentException(uiText(R.string.message_qr_code_has_no_port));
         }
         if (cleanToken.isEmpty()) {
-            throw new IllegalArgumentException("QR icinde guvenlik anahtari eksik.");
+            throw new IllegalArgumentException(uiText(R.string.message_qr_code_has_no_security_key));
         }
         int port = Integer.parseInt(portRaw.trim());
         if (port < 1 || port > 65535) {
-            throw new IllegalArgumentException("Gecersiz port numarasi.");
+            throw new IllegalArgumentException(uiText(R.string.message_invalid_port_number));
         }
         return new PairingPayload(version, host.trim(), port, cleanCode, cleanToken, cleanName, "wifi", "");
     }

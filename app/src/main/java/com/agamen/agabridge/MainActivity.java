@@ -1,5 +1,9 @@
 package com.agamen.agabridge;
 
+import static com.agamen.brand.Language.uiText;
+
+import com.agamen.agabridge.ui.KaroTheme;
+import com.agamen.agabridge.ui.MediaWaveView;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
@@ -83,6 +87,10 @@ import java.util.UUID;
  * AgaBridge ana ekrani: sol cekmece menusu ile Baglanti, Pano ve Dosya Aktarimi sayfalarini yonetir.
  */
 public class MainActivity extends AppCompatActivity implements BridgeService.UiListener {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.agamen.brand.Language.wrap(base));
+    }
+
     private static final int PAGE_CONNECTION = 0;
     private static final int PAGE_CLIPBOARD = 1;
     private static final int PAGE_FILES = 2;
@@ -188,7 +196,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private MaterialButton btnTouchAccessSettings;
     private View cardConnectionPanel;
     private View cardHomeConnectedBar;
-    private View gridHomeQuickTiles;
+    private View karoPair;
+    private TextView btnPairOptions;
+    private boolean pairingExpanded;
     private View btnHomeQuickScreen;
     private View cardHomeLastClip;
     private TextView tvHomeLastClipText;
@@ -268,6 +278,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private int pendingConsentResultCode = 0;
     private Intent pendingConsentData = null;
     private int activePage = PAGE_CONNECTION;
+    private int incomingPercent = -1;
+    private int outgoingPercent = -1;
+
+    private void refreshQuickFile() {
+        int percent = outgoingPercent >= 0 ? outgoingPercent : incomingPercent;
+        ((TextView)findViewById(R.id.quickFileTitle)).setText(
+                percent < 0 ? uiText(R.string.ui_files) : (outgoingPercent >= 0 ? uiText(R.string.ui_sending) : uiText(R.string.ui_receiving)) + percent);
+    }
 
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         @Override
@@ -376,7 +394,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 if (granted) {
                     qrLauncher.launch(new Intent(this, QrScanActivity.class));
                 } else {
-                    showToast("QR kod taramak için kamera izni gerekiyor.");
+                    showToast(uiText(R.string.ui_camera_permission_is_required_to_scan_qr_codes));
                 }
             });
 
@@ -403,7 +421,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                     }
                 } else {
                     pendingBtQrPayload = null;
-                    showToast("Bluetooth ile bağlanmak için izin gerekiyor.");
+                    showToast(uiText(R.string.ui_bluetooth_permission_required));
                 }
             });
 
@@ -416,7 +434,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 } else {
                     stopInAppBluetoothScan();
                     if (!granted) {
-                        showToast("Yakındaki cihazları taramak için Bluetooth tarama izni gerekiyor.");
+                        showToast(uiText(R.string.ui_bluetooth_scan_permission_required));
                     }
                 }
             });
@@ -458,6 +476,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        KaroTheme.apply(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
@@ -472,10 +491,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             }
             if (ivKeyboardIcon != null) {
                 boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
-                ivKeyboardIcon.setColorFilter(ContextCompat.getColor(
-                        this,
-                        imeVisible ? R.color.accent_blue : R.color.text_secondary
-                ));
+                ivKeyboardIcon.setColorFilter(imeVisible ? KaroTheme.accent(this) : getColor(R.color.text_secondary));
             }
             return insets;
         });
@@ -487,11 +503,15 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         });
 
         profileStore = new GamepadProfileStore(this);
+        pairingExpanded = savedInstanceState != null && savedInstanceState.getBoolean("pairingExpanded");
         bindViews();
+        KaroTheme.bind(this);
+        findViewById(R.id.karoBrand).setOnClickListener(v -> switchPage(PAGE_CONNECTION));
         setupBackNavigation();
-        switchPage(PAGE_CONNECTION);
+        switchPage(savedInstanceState != null && savedInstanceState.getBoolean("inSettings")
+                ? PAGE_SETTINGS : PAGE_CONNECTION);
         requestNotificationPermissionIfNeeded();
-        handleShareIntent(getIntent());
+        if (savedInstanceState == null) handleShareIntent(getIntent());
         handleScreenMirrorIntent(getIntent());
     }
 
@@ -563,6 +583,13 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         handleScreenMirrorIntent(intent);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putBoolean("pairingExpanded", pairingExpanded);
+        state.putBoolean("inSettings", activePage == PAGE_SETTINGS);
+        super.onSaveInstanceState(state);
+    }
+
     private void setupBackNavigation() {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -573,6 +600,8 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                     exitGamepadEditMode(false);
                 } else if (activePage != PAGE_CONNECTION) {
                     switchPage(PAGE_CONNECTION);
+                } else if (pairingExpanded && !isPairingInProgress()) {
+                    setPairingExpanded(false);
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -600,10 +629,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             try {
                 startActivity(PluginBridgeClient.createOpenSettingsIntent());
             } catch (Exception ex) {
-                showToast("AgaBridge Eklenti açılamadı.");
+                showToast(uiText(R.string.ui_could_not_open_agabridge_plugin));
             }
         } else {
-            showToast("Bu özellik için isteğe bağlı AgaBridge-Plugin.apk eklentisini kurun.");
+            showToast(uiText(R.string.ui_install_the_optional_agabridge_plugin_apk_for_this));
         }
     }
 
@@ -613,14 +642,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         String statusText;
         String btnText;
         if (!installed) {
-            statusText = "İsteğe bağlı AgaBridge Eklenti kurulu değil. Bildirim, arama ve telefon medyası aktarımı için AgaBridge-Plugin.apk kurabilirsiniz.";
-            btnText = "Eklenti Yok";
+            statusText = uiText(R.string.ui_install_agabridge_plugin_apk_for_notifications_cal);
+            btnText = uiText(R.string.ui_plugin_missing);
         } else if (enabled) {
-            statusText = "Eklenti aktif — uygulama bildirimleri ve telefon medyası bilgisayara aktarılıyor.";
-            btnText = "Ayarlar";
+            statusText = uiText(R.string.ui_plugin_active_forwarding_notifications_and_media);
+            btnText = uiText(R.string.ui_settings);
         } else {
-            statusText = "AgaBridge Eklenti kurulu; bildirim ve medya erişimini eklenti içinden açın.";
-            btnText = "Eklentiyi Aç";
+            statusText = uiText(R.string.ui_plugin_installed_allow_notification_and_media_acce);
+            btnText = uiText(R.string.ui_open_plugin);
         }
         if (tvNotificationAccessStatus != null) {
             tvNotificationAccessStatus.setText(statusText);
@@ -776,7 +805,20 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         }
         cardConnectionPanel = findViewById(R.id.cardConnectionPanel);
         cardHomeConnectedBar = findViewById(R.id.cardHomeConnectedBar);
-        gridHomeQuickTiles = findViewById(R.id.gridHomeQuickTiles);
+        karoPair = findViewById(R.id.karoPair);
+        btnPairOptions = findViewById(R.id.btnPairOptions);
+        btnPairOptions.setOnClickListener(v -> setPairingExpanded(!pairingExpanded));
+        findViewById(R.id.btnHomeQuickClip).setOnClickListener(v -> switchPage(PAGE_CLIPBOARD));
+        findViewById(R.id.btnHomeQuickNotifs).setOnClickListener(v -> switchPage(PAGE_NOTIFICATIONS));
+        findViewById(R.id.btnHomeQuickSettings).setOnClickListener(v -> switchPage(PAGE_SETTINGS));
+        findViewById(R.id.btnHomeQuickMedia).setOnClickListener(v -> {
+            if (bridgeService != null && bridgeService.isConnected()) {
+                ((android.widget.ScrollView) pageConnection).smoothScrollTo(0, cardHomeMedia.getTop());
+            } else {
+                setPairingExpanded(true);
+                showToast(uiText(R.string.ui_connect_to_your_computer_to_control_media));
+            }
+        });
         btnHomeQuickScreen = findViewById(R.id.btnHomeQuickScreen);
         cardHomeLastClip = findViewById(R.id.cardHomeLastClip);
         tvHomeLastClipText = findViewById(R.id.tvHomeLastClipText);
@@ -945,7 +987,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         btnSendText.setOnClickListener(v -> {
             String text = etMessage.getText().toString().trim();
             if (text.isEmpty()) {
-                showToast("Göndermek için metin yazın.");
+                showToast(uiText(R.string.ui_enter_text_to_send));
                 return;
             }
             sendTextToDesktop(text);
@@ -953,7 +995,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         });
         btnSendFileFromPhone.setOnClickListener(v -> {
             if (bridgeService == null || !bridgeService.isConnected()) {
-                showToast("Dosya göndermek için önce masaüstüne bağlanın.");
+                showToast(uiText(R.string.ui_connect_to_your_computer_before_sending_a_file));
                 return;
             }
             filePickerLauncher.launch(new String[]{"*/*"});
@@ -999,7 +1041,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             if (bridgeService != null) {
                 boolean next = !bridgeService.isShowLatency();
                 bridgeService.setShowLatency(next);
-                showToast(next ? "Canlı gecikme göstergesi açıldı." : "Canlı gecikme göstergesi kapatıldı.");
+                showToast(next ? uiText(R.string.ui_latency_display_enabled) : uiText(R.string.ui_latency_display_disabled));
             }
         };
         tvHeaderLatency.setOnClickListener(toggleLatencyClick);
@@ -1041,9 +1083,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             @Override
             public void onBlockedTouch() {
                 if (bridgeService == null || !bridgeService.isConnected()) {
-                    showToast("Önce masaüstüne bağlanın.");
+                    showToast(uiText(R.string.ui_connect_to_a_computer_first));
                 } else {
-                    showToast("Masaüstündeki Oyun Kolu sekmesinden kontrolü açın.");
+                    showToast(uiText(R.string.ui_enable_control_in_the_desktop_gamepad_tab));
                 }
             }
         });
@@ -1056,15 +1098,15 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             }
             DarkDialogs.showNamePrompt(
                     this,
-                    "Düzeni Yeniden Adlandır",
-                    "Düzenine yeni bir isim ver.",
-                    "Ör. Skyrim, ETS 2",
+                    uiText(R.string.ui_rename_layout),
+                    uiText(R.string.ui_rename_your_layout),
+                    uiText(R.string.ui_e_g_skyrim_ets_2),
                     editingProfile.getName(),
-                    "Uygula",
+                    uiText(R.string.ui_apply),
                     newName -> {
                         if (!newName.isEmpty() && editingProfile != null) {
                             editingProfile.setName(newName);
-                            tvEditProfileName.setText("Düzen: " + newName);
+                            tvEditProfileName.setText(uiText(R.string.ui_layout) + newName);
                         }
                     }
             );
@@ -1073,7 +1115,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         btnEditProps.setOnClickListener(v -> {
             ControlElement sel = gamepadView.getSelectedEditElement();
             if (sel == null) {
-                showToast("Önce düzenlemek istediğin öğeye dokun.");
+                showToast(uiText(R.string.ui_select_an_item_to_edit_first));
                 return;
             }
             DarkDialogs.showEditElement(this, sel, () -> gamepadView.refreshProfileLayout());
@@ -1099,7 +1141,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             tvEditSelectedName.setText(element.label + " • " + String.format(Locale.US, "%.2fx", element.scale));
             tvEditSelectedName.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
         } else {
-            tvEditSelectedName.setText("Öğe seçin");
+            tvEditSelectedName.setText(uiText(R.string.ui_select_item));
             tvEditSelectedName.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
         }
         float alpha = hasSel ? 1.0f : 0.42f;
@@ -1130,7 +1172,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             tab.setLayoutParams(lp);
             tab.setGravity(android.view.Gravity.CENTER);
             tab.setPadding(dp(10), 0, dp(10), 0);
-            tab.setText(profile.getName());
+            tab.setText(profileName(profile));
             tab.setTextSize(11f);
             tab.setTypeface(null, android.graphics.Typeface.BOLD);
             stylePresetTab(tab, profile.getId().equals(activeId));
@@ -1224,15 +1266,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             infoCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView tvName = new TextView(this);
-            String suffix = profile.isBuiltIn() ? (GamepadProfile.PRESET_CONSOLE_ID.equals(profile.getId()) ? " (Varsayılan)" : " (Hazır)") : " (Özel)";
-            tvName.setText(profile.getName() + suffix);
-            tvName.setTextColor(ContextCompat.getColor(this,
-                    profile.getId().equals(activeId) ? R.color.accent_blue : R.color.text_primary));
+            String suffix = profile.isBuiltIn() ? (GamepadProfile.PRESET_CONSOLE_ID.equals(profile.getId()) ? uiText(R.string.ui_default) : uiText(R.string.ui_preset)) : uiText(R.string.ui_custom);
+            tvName.setText(profileName(profile) + suffix);
+            tvName.setTextColor(profile.getId().equals(activeId) ? KaroTheme.accent(this) : getColor(R.color.text_primary));
             tvName.setTextSize(13f);
             tvName.setTypeface(null, android.graphics.Typeface.BOLD);
 
             TextView tvCount = new TextView(this);
-            tvCount.setText(profile.getElements().size() + " kontrol öğesi");
+            tvCount.setText(profile.getElements().size() + uiText(R.string.ui_controls));
             tvCount.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
             tvCount.setTextSize(11f);
 
@@ -1240,26 +1281,26 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             infoCol.addView(tvCount);
             row.addView(infoCol);
 
-            TextView btnUse = createActionPill(profile.getId().equals(activeId) ? "Aktif" : "Seç", R.color.accent_blue);
+            TextView btnUse = createActionPill(profile.getId().equals(activeId) ? uiText(R.string.ui_active) : uiText(R.string.ui_select), R.color.karo_accent);
             btnUse.setOnClickListener(v -> {
                 profileStore.setActiveProfileId(profile.getId());
                 applyActiveGamepadProfile();
                 rebuildGamepadPresetTabs();
                 renderProfilesList();
-                showToast(profile.getName() + " seçildi.");
+                showToast(profileName(profile) + uiText(R.string.ui_selected));
             });
             row.addView(btnUse);
 
             if (profile.isBuiltIn()) {
-                TextView btnCopy = createActionPill("Kopyala", R.color.text_secondary);
+                TextView btnCopy = createActionPill(uiText(R.string.ui_copy), R.color.text_secondary);
                 btnCopy.setOnClickListener(v -> showCopyProfileDialog(profile));
                 row.addView(btnCopy);
             } else {
-                TextView btnEdit = createActionPill("Düzenle", R.color.text_primary);
+                TextView btnEdit = createActionPill(uiText(R.string.ui_edit), R.color.text_primary);
                 btnEdit.setOnClickListener(v -> enterGamepadEditMode(profile));
                 row.addView(btnEdit);
 
-                TextView btnDel = createActionPill("Sil", R.color.status_red);
+                TextView btnDel = createActionPill(uiText(R.string.ui_delete), R.color.status_red);
                 btnDel.setOnClickListener(v -> {
                     profileStore.deleteCustomProfile(profile.getId());
                     applyActiveGamepadProfile();
@@ -1301,14 +1342,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
             TextView tvCombo = new TextView(this);
             tvCombo.setText(sc.getDisplayCombo());
-            tvCombo.setTextColor(ContextCompat.getColor(this, R.color.accent_blue));
+            tvCombo.setTextColor(KaroTheme.accent(this));
             tvCombo.setTextSize(11f);
 
             infoCol.addView(tvTitle);
             infoCol.addView(tvCombo);
             row.addView(infoCol);
 
-            TextView btnDel = createActionPill("Sil", R.color.status_red);
+            TextView btnDel = createActionPill(uiText(R.string.ui_delete), R.color.status_red);
             btnDel.setOnClickListener(v -> {
                 profileStore.deleteShortcut(sc.getId());
                 renderShortcutsList();
@@ -1329,7 +1370,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         tv.setBackgroundResource(R.drawable.bg_card);
         tv.setPadding(dp(10), dp(6), dp(10), dp(6));
         tv.setText(text);
-        tv.setTextColor(ContextCompat.getColor(this, colorRes));
+        tv.setTextColor(colorRes == R.color.karo_accent ? KaroTheme.accent(this) : getColor(colorRes));
         tv.setTextSize(11f);
         tv.setTypeface(null, android.graphics.Typeface.BOLD);
         return tv;
@@ -1342,13 +1383,13 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void showCopyProfileDialog(final GamepadProfile source) {
         DarkDialogs.showNamePrompt(
                 this,
-                source.getName() + " Düzenini Kopyala",
-                "Hazır paketten bir kopya oluşturup düzenleyiciye geç.",
-                "Yeni düzen adı",
-                source.getName() + " Özel",
-                "Düzenle",
+                profileName(source) + uiText(R.string.ui_copy_layout),
+                uiText(R.string.ui_copy_this_preset_and_open_the_editor),
+                uiText(R.string.ui_new_layout_name),
+                profileName(source) + uiText(R.string.ui_custom_44),
+                uiText(R.string.ui_edit),
                 name -> {
-                    String finalName = name.isEmpty() ? source.getName() + " Özel" : name;
+                    String finalName = name.isEmpty() ? profileName(source) + uiText(R.string.ui_custom_44) : name;
                     GamepadProfile copy = source.duplicateAs(UUID.randomUUID().toString(), finalName);
                     enterGamepadEditMode(copy);
                 }
@@ -1359,7 +1400,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         DarkDialogs.showNewShortcut(this, binding -> {
             profileStore.saveShortcut(binding);
             renderShortcutsList();
-            showToast("Kısayol kaydedildi: " + binding.getLabel());
+            showToast(uiText(R.string.ui_shortcut_saved) + binding.getLabel());
         });
     }
 
@@ -1371,7 +1412,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         btnGamepadHandle.setVisibility(View.GONE);
         gamepadFloatingBar.setVisibility(View.GONE);
         gamepadEditBar.setVisibility(View.VISIBLE);
-        tvEditProfileName.setText("Düzen: " + editingProfile.getName());
+        tvEditProfileName.setText(uiText(R.string.ui_layout) + editingProfile.getName());
         updateEditToolbarSelection(null);
     }
 
@@ -1379,7 +1420,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         if (save && editingProfile != null) {
             profileStore.saveCustomProfile(editingProfile);
             profileStore.setActiveProfileId(editingProfile.getId());
-            showToast(editingProfile.getName() + " kaydedildi.");
+            showToast(getString(R.string.ui_layout_saved, editingProfile.getName()));
         }
         editingProfile = null;
         gamepadView.setEditMode(false);
@@ -1435,9 +1476,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             @Override
             public void onBlockedTouch() {
                 if (bridgeService == null || !bridgeService.isConnected()) {
-                    showToast("Önce masaüstüne bağlanın.");
+                    showToast(uiText(R.string.ui_connect_to_a_computer_first));
                 } else {
-                    showToast("Masaüstündeki Uzak Fare sekmesinden kontrolü açın.");
+                    showToast(uiText(R.string.ui_enable_control_in_the_desktop_remote_mouse_tab));
                 }
             }
         });
@@ -1446,7 +1487,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             mouseSpeedIndex = (mouseSpeedIndex + 1) % MOUSE_SPEED_PRESETS.length;
             float preset = MOUSE_SPEED_PRESETS[mouseSpeedIndex];
             touchpadView.setSensitivity(preset);
-            btnMouseSpeed.setText(String.format(Locale.US, "Hız: %.1fx", preset));
+            btnMouseSpeed.setText(String.format(Locale.US, uiText(R.string.ui_speed_1fx), preset));
         });
 
         bindMouseHoldButton(btnMouseLeft, "LEFT");
@@ -1474,9 +1515,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void toggleRemoteKeyboard() {
         if (bridgeService == null || !bridgeService.isRemoteMouseEnabled()) {
             if (bridgeService == null || !bridgeService.isConnected()) {
-                showToast("Önce masaüstüne bağlanın.");
+                showToast(uiText(R.string.ui_connect_to_a_computer_first));
             } else {
-                showToast("Masaüstündeki Uzak Fare sekmesinden kontrolü açın.");
+                showToast(uiText(R.string.ui_enable_control_in_the_desktop_remote_mouse_tab));
             }
             return;
         }
@@ -1511,9 +1552,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             if (bridgeService == null || !bridgeService.isRemoteMouseEnabled()) {
                 if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     if (bridgeService == null || !bridgeService.isConnected()) {
-                        showToast("Önce masaüstüne bağlanın.");
+                        showToast(uiText(R.string.ui_connect_to_a_computer_first));
                     } else {
-                        showToast("Masaüstündeki Uzak Fare sekmesinden kontrolü açın.");
+                        showToast(uiText(R.string.ui_enable_control_in_the_desktop_remote_mouse_tab));
                     }
                 }
                 return true;
@@ -1539,7 +1580,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         if (page != PAGE_MOUSE) {
             hideRemoteKeyboard();
         }
+        boolean changed = activePage != page;
         activePage = page;
+        mainContentContainer.setBackgroundResource(page == PAGE_CONNECTION ? R.color.karo_shell : R.color.bg_shell);
+        tvActivePage.setVisibility(page == PAGE_CONNECTION ? View.GONE : View.VISIBLE);
         pageConnection.setVisibility(page == PAGE_CONNECTION ? View.VISIBLE : View.GONE);
         pageClipboard.setVisibility(page == PAGE_CLIPBOARD ? View.VISIBLE : View.GONE);
         pageFiles.setVisibility(page == PAGE_FILES ? View.VISIBLE : View.GONE);
@@ -1552,6 +1596,16 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         pageSettings.setVisibility(page == PAGE_SETTINGS ? View.VISIBLE : View.GONE);
 
         boolean isGamepad = (page == PAGE_GAMEPAD);
+        if (changed && !isGamepad) {
+            for (View child : new View[]{pageConnection, pageClipboard, pageFiles, pageNotifications,
+                    pageMouse, pageScreen, pageSettings}) {
+                if (child == null || child.getVisibility() != View.VISIBLE) continue;
+                child.animate().cancel();
+                child.setAlpha(0.35f);
+                child.setTranslationY(dp(9));
+                child.animate().alpha(1f).translationY(0f).setDuration(170).start();
+            }
+        }
         topHeaderBar.setVisibility(isGamepad ? View.GONE : View.VISIBLE);
         setGamepadFloatingBarVisible(false);
         if (!isGamepad && gamepadView.isEditMode()) {
@@ -1569,33 +1623,33 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
         switch (page) {
             case PAGE_CLIPBOARD:
-                tvActivePage.setText("Pano");
+                tvActivePage.setText(uiText(R.string.ui_clipboard));
                 break;
             case PAGE_FILES:
-                tvActivePage.setText("Dosya Aktarımı");
+                tvActivePage.setText(uiText(R.string.ui_file_transfer));
                 break;
             case PAGE_NOTIFICATIONS:
-                tvActivePage.setText("Bildirimler");
+                tvActivePage.setText(uiText(R.string.ui_notifications));
                 refreshNotificationAccessStatus();
                 onNotificationsChanged();
                 break;
             case PAGE_SCREEN:
-                tvActivePage.setText("Ekran Yansıtma");
+                tvActivePage.setText(uiText(R.string.ui_screen_mirroring));
                 onScreenMirrorStateChanged();
                 break;
             case PAGE_MOUSE:
-                tvActivePage.setText("Uzak Fare");
+                tvActivePage.setText(uiText(R.string.ui_remote_mouse));
                 break;
             case PAGE_GAMEPAD:
-                tvActivePage.setText("Oyun Kolu");
+                tvActivePage.setText(uiText(R.string.ui_gamepad));
                 break;
             case PAGE_SETTINGS:
-                tvActivePage.setText("Ayarlar");
+                tvActivePage.setText(uiText(R.string.ui_settings));
                 renderProfilesList();
                 renderShortcutsList();
                 break;
             default:
-                tvActivePage.setText("Ana Sayfa");
+                tvActivePage.setText(uiText(R.string.ui_home));
                 break;
         }
 
@@ -1648,12 +1702,12 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void styleDrawerItem(LinearLayout container, ImageView icon, TextView label, boolean active) {
         if (active) {
             container.setBackgroundResource(R.drawable.bg_drawer_active);
-            label.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-            icon.setColorFilter(ContextCompat.getColor(this, R.color.text_primary));
+            label.setTextColor(getColor(R.color.karo_ink));
+            icon.clearColorFilter();
         } else {
             container.setBackground(null);
             label.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            icon.setColorFilter(ContextCompat.getColor(this, R.color.text_secondary));
+            icon.clearColorFilter();
         }
     }
 
@@ -1718,7 +1772,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 startAndBindBridgeService();
             }
         } catch (Exception ex) {
-            showToast("QR okunamadı: " + ex.getMessage());
+            showToast(uiText(R.string.ui_could_not_scan_qr) + ex.getMessage());
         }
     }
 
@@ -1728,19 +1782,19 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         String code = etPairingCode.getText().toString().trim();
 
         if (host.isEmpty()) {
-            showToast("Masaüstü IP adresini girin.");
+            showToast(uiText(R.string.ui_enter_your_computer_ip_address));
             return;
         }
         int port;
         try {
             port = Integer.parseInt(portRaw);
         } catch (NumberFormatException ex) {
-            showToast("Geçerli bir port numarası girin.");
+            showToast(uiText(R.string.ui_enter_a_valid_port));
             return;
         }
         boolean hasSaved = bridgeService != null && bridgeService.hasSavedPairing();
         if (code.isEmpty() && !hasSaved) {
-            showToast("Masaüstündeki 6 haneli eşleştirme kodunu girin.");
+            showToast(uiText(R.string.ui_enter_the_6_digit_code_shown_on_your_computer));
             return;
         }
 
@@ -1765,7 +1819,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void startBluetoothConnectFlow() {
         BluetoothAdapter adapter = resolveBluetoothAdapter();
         if (adapter == null) {
-            showToast("Bu cihazda Bluetooth desteği bulunamadı.");
+            showToast(uiText(R.string.ui_bluetooth_is_unavailable_on_this_device));
             return;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -1780,7 +1834,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 pendingBtQrPayload = null;
                 bluetoothEnableLauncher.launch(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));
             } catch (Exception ex) {
-                showToast("Lütfen telefonun Bluetooth özelliğini açın.");
+                showToast(uiText(R.string.ui_turn_on_bluetooth));
             }
             return;
         }
@@ -1794,7 +1848,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         }
         BluetoothAdapter adapter = resolveBluetoothAdapter();
         if (adapter == null) {
-            showToast("Bu cihazda Bluetooth desteği bulunamadı.");
+            showToast(uiText(R.string.ui_bluetooth_is_unavailable_on_this_device));
             return;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -1809,7 +1863,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 pendingBtQrPayload = payload;
                 bluetoothEnableLauncher.launch(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));
             } catch (Exception ex) {
-                showToast("Lütfen telefonun Bluetooth özelliğini açın.");
+                showToast(uiText(R.string.ui_turn_on_bluetooth));
             }
             return;
         }
@@ -1837,7 +1891,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             }
         }
         if (target == null) {
-            showToast("Bilgisayar eşli cihazlarda bulunamadı; listeden seçip tarayabilirsiniz.");
+            showToast(uiText(R.string.ui_computer_not_paired_scan_and_select_it_from_the_li));
             openBluetoothDevicePicker();
             return;
         }
@@ -1863,14 +1917,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void openBluetoothConnectSheet(String preselectAddress, String noticeBanner, boolean forceFreshCode) {
         BluetoothAdapter adapter = resolveBluetoothAdapter();
         if (adapter == null || !adapter.isEnabled()) {
-            showToast("Bluetooth kapalı.");
+            showToast(uiText(R.string.ui_bluetooth_is_off));
             return;
         }
         Set<BluetoothDevice> bonded;
         try {
             bonded = adapter.getBondedDevices();
         } catch (SecurityException ex) {
-            showToast("Bluetooth izni gerekiyor.");
+            showToast(uiText(R.string.ui_bluetooth_permission_required_63));
             return;
         }
         final String savedBtAddr = bridgeService != null ? bridgeService.getLastBluetoothAddress() : "";
@@ -2021,11 +2075,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             }
             if (!adapter.startDiscovery()) {
                 stopInAppBluetoothScan();
-                showToast("Bluetooth taraması başlatılamadı.");
+                showToast(uiText(R.string.ui_cannot_start_bluetooth_scan));
             }
         } catch (SecurityException ex) {
             stopInAppBluetoothScan();
-            showToast("Bluetooth tarama izni gerekiyor.");
+            showToast(uiText(R.string.ui_bluetooth_scan_permission_required_65));
         }
     }
 
@@ -2130,31 +2184,31 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                     final String tok = bondingToken;
                     final boolean allowSaved = bondingAllowSavedToken;
                     unregisterBondReceiver();
-                    showToast("Bluetooth eşleşti, bağlanılıyor...");
+                    showToast(uiText(R.string.ui_paired_connecting));
                     // Yeni bond sonrasi karsi tarafin SDP ve link-key senkronizasyonu icin kisa bekleme.
                     uiHandler.postDelayed(() -> connectBluetoothWithTokenQueued(dev, code, tok, allowSaved), 1000L);
                 } else if (state == BluetoothDevice.BOND_NONE && prev == BluetoothDevice.BOND_BONDING) {
                     unregisterBondReceiver();
-                    showToast("Bluetooth eşleştirmesi iptal edildi.");
+                    showToast(uiText(R.string.ui_pairing_canceled));
                 }
             }
         };
         IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         ContextCompat.registerReceiver(this, btBondReceiver, filter, ContextCompat.RECEIVER_EXPORTED);
         if (currentBondState == BluetoothDevice.BOND_BONDING) {
-            showToast("Bluetooth eşleştirme onayı bekleniyor...");
+            showToast(uiText(R.string.ui_waiting_for_pairing_approval));
             return;
         }
         try {
             if (device.createBond()) {
-                showToast("Bluetooth eşleştirme onayı bekleniyor...");
+                showToast(uiText(R.string.ui_waiting_for_pairing_approval));
             } else {
                 unregisterBondReceiver();
-                showToast("Bluetooth eşleştirmesi başlatılamadı. BT Ayarlarından eşleştirmeyi deneyin.");
+                showToast(uiText(R.string.ui_could_not_start_pairing_try_bluetooth_settings));
             }
         } catch (SecurityException ex) {
             unregisterBondReceiver();
-            showToast("Bluetooth eşleştirme için izin gerekiyor.");
+            showToast(uiText(R.string.ui_bluetooth_pairing_permission_required));
         }
     }
 
@@ -2209,25 +2263,25 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         try {
             startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         } catch (Exception ex) {
-            showToast("Bluetooth ayarları açılamadı.");
+            showToast(uiText(R.string.ui_cannot_open_bluetooth_settings));
         }
     }
 
     private void sendCurrentAndroidClipboard() {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null || !clipboard.hasPrimaryClip()) {
-            showToast("Telefon panosu şu an boş.");
+            showToast(uiText(R.string.ui_phone_clipboard_is_empty));
             return;
         }
         ClipData clip = clipboard.getPrimaryClip();
         if (clip == null || clip.getItemCount() == 0) {
-            showToast("Telefon panosunda metin bulunamadı.");
+            showToast(uiText(R.string.ui_no_text_on_phone_clipboard));
             return;
         }
         CharSequence seq = clip.getItemAt(0).coerceToText(this);
         String text = seq == null ? "" : seq.toString().trim();
         if (text.isEmpty()) {
-            showToast("Telefon panosu boş.");
+            showToast(uiText(R.string.ui_phone_clipboard_is_empty_2));
             return;
         }
         sendTextToDesktop(text);
@@ -2235,11 +2289,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     private void sendTextToDesktop(String text) {
         if (bridgeService == null || !bridgeService.isConnected()) {
-            showToast("Önce masaüstüne bağlanın.");
+            showToast(uiText(R.string.ui_connect_to_a_computer_first));
             return;
         }
         bridgeService.sendClipboardText(text);
-        showToast("Masaüstüne gönderildi.");
+        showToast(uiText(R.string.ui_sent_to_desktop));
     }
 
     private void handleShareIntent(Intent intent) {
@@ -2249,7 +2303,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         Uri streamUri = getSharedStreamUri(intent);
         if (streamUri != null) {
             if (!BridgeService.isAllowedShareUri(streamUri)) {
-                showToast("Güvenlik nedeniyle bu dosya kaynağı desteklenmiyor.");
+                showToast(uiText(R.string.ui_this_file_source_is_blocked_for_security));
                 return;
             }
             if (bridgeService != null) {
@@ -2291,7 +2345,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             return;
         }
         if (!BridgeService.isAllowedShareUri(uri)) {
-            showToast("Güvenlik nedeniyle bu dosya kaynağı desteklenmiyor.");
+            showToast(uiText(R.string.ui_this_file_source_is_blocked_for_security));
             return;
         }
         if (bridgeService != null && bridgeService.isConnected()) {
@@ -2301,7 +2355,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             pendingShareFileUri = uri;
             switchPage(PAGE_FILES);
             if (bridgeService != null && !bridgeService.isConnectingOrConnected()) {
-                showToast("Paylaşılan dosya hazır; masaüstüne bağlanınca gönderilecek.");
+                showToast(uiText(R.string.ui_file_ready_it_will_be_sent_when_connected));
             }
         }
     }
@@ -2312,7 +2366,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         } else {
             switchPage(PAGE_CLIPBOARD);
             etMessage.setText(text);
-            showToast("Paylaşılan metin hazır; bağlantı kurulunca gönderebilirsiniz.");
+            showToast(uiText(R.string.ui_text_ready_send_it_once_connected));
         }
     }
 
@@ -2331,7 +2385,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         if (clipboard != null) {
             clipboard.setPrimaryClip(ClipData.newPlainText("AgaBridge", text));
             if (showFeedback) {
-                showToast("Telefon panosuna kopyalandı.");
+                showToast(uiText(R.string.ui_copied_to_phone_clipboard));
             }
         }
     }
@@ -2342,8 +2396,8 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             return;
         }
         if (bridgeService.isConnected()) {
-            String connectedText = "Bağlı: " + bridgeService.getConnectedPeerName();
-            tvStatusPill.setText(connectedText);
+            String connectedText = uiText(R.string.ui_connected) + bridgeService.getConnectedPeerName();
+            tvStatusPill.setText(bridgeService.isBluetoothConnection() ? "● Bluetooth" : "● Wi-Fi");
             tvStatusPill.setBackgroundResource(R.drawable.bg_pill_connected);
             tvStatusPill.setTextColor(ContextCompat.getColor(this, R.color.status_green));
             tvDrawerStatus.setText(connectedText);
@@ -2361,10 +2415,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 bridgeService.sendFileToDesktop(fileUri);
             }
         } else if (bridgeService.isConnectingOrConnected()) {
-            tvStatusPill.setText("Bağlanıyor...");
+            tvStatusPill.setText(uiText(R.string.ui_connecting));
             tvStatusPill.setBackgroundResource(R.drawable.bg_pill_waiting);
             tvStatusPill.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
-            tvDrawerStatus.setText("Bağlanıyor...");
+            tvDrawerStatus.setText(uiText(R.string.ui_connecting));
             tvDrawerStatus.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
             tvConnectionSub.setText(bridgeService.getStatusSubtitle());
             btnDisconnect.setVisibility(View.GONE);
@@ -2374,10 +2428,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 btnCancelConnect.setVisibility(View.VISIBLE);
             }
         } else {
-            tvStatusPill.setText("Bağlı değil");
+            tvStatusPill.setText(uiText(R.string.ui_disconnected));
             tvStatusPill.setBackgroundResource(R.drawable.bg_pill_waiting);
             tvStatusPill.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
-            tvDrawerStatus.setText("Bağlı değil");
+            tvDrawerStatus.setText(uiText(R.string.ui_disconnected));
             tvDrawerStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
             tvConnectionSub.setText(bridgeService.getStatusSubtitle());
             btnDisconnect.setVisibility(View.GONE);
@@ -2392,7 +2446,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         updateGamepadAndLatencyUiState();
         refreshNotificationAccessStatus();
         onScreenMirrorStateChanged();
-        animateConnectionPanel(bridgeService.isConnected());
+        boolean connected = bridgeService.isConnected();
+        karoPair.setVisibility(connected ? View.GONE : View.VISIBLE);
+        findViewById(R.id.cardHomeDesktopNotifs).setVisibility(connected ? View.VISIBLE : View.GONE);
+        setPairingExpanded(!connected && (pairingExpanded || isPairingInProgress()));
         onMediaStateChanged();
         onHistoryChanged();
     }
@@ -2414,11 +2471,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     private void toggleScreenMirrorFromPhone() {
         if (bridgeService == null || !bridgeService.isConnected()) {
-            showToast("Önce masaüstüne bağlanın.");
+            showToast(uiText(R.string.ui_connect_to_a_computer_first));
             return;
         }
         if (bridgeService.isBluetoothConnection()) {
-            showToast("Ekran yansıtma yalnızca Wi-Fi bağlantısında çalışır.");
+            showToast(uiText(R.string.ui_mirroring_requires_wi_fi));
             return;
         }
         if (bridgeService.isScreenMirrorActive()) {
@@ -2438,7 +2495,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         }
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         if (mpm == null) {
-            showToast("Bu cihazda ekran yansıtma desteklenmiyor.");
+            showToast(uiText(R.string.ui_screen_mirroring_unavailable_on_this_device));
             if (bridgeService != null) {
                 bridgeService.cancelScreenMirrorPending();
             }
@@ -2452,7 +2509,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             mediaProjectionLauncher.launch(mpm.createScreenCaptureIntent());
         } catch (Exception ex) {
             mirrorConsentInFlight = false;
-            showToast("Ekran paylaşımı onayı açılamadı.");
+            showToast(uiText(R.string.ui_cannot_open_screen_sharing_prompt));
             if (bridgeService != null) {
                 bridgeService.cancelScreenMirrorPending();
             }
@@ -2475,41 +2532,43 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         boolean pending = bridgeService != null && bridgeService.isScreenMirrorPending();
 
         if (streaming) {
-            tvScreenMirrorStatus.setText("Aktif · Şifreli H.264 canlı yayınlanıyor");
+            tvScreenMirrorStatus.setText(uiText(R.string.ui_active_encrypted_h_264_stream));
             tvScreenMirrorStatus.setTextColor(ContextCompat.getColor(this, R.color.status_green));
-            btnToggleScreenMirror.setText("Yansıtmayı Durdur");
+            btnToggleScreenMirror.setText(uiText(R.string.ui_stop_mirroring));
             btnToggleScreenMirror.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.status_red));
         } else if (pending) {
-            tvScreenMirrorStatus.setText("Ekran paylaşımı izni bekleniyor...");
+            tvScreenMirrorStatus.setText(uiText(R.string.ui_waiting_for_screen_sharing_permission));
             tvScreenMirrorStatus.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
-            btnToggleScreenMirror.setText("İptal Et");
+            btnToggleScreenMirror.setText(uiText(R.string.ui_cancel));
             btnToggleScreenMirror.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.bg_input));
         } else if (!connected) {
-            tvScreenMirrorStatus.setText("Masaüstü bağlantısı bekleniyor");
+            tvScreenMirrorStatus.setText(uiText(R.string.ui_waiting_for_desktop));
             tvScreenMirrorStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            btnToggleScreenMirror.setText("Yansıtmayı Başlat");
-            btnToggleScreenMirror.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.accent_blue));
+            btnToggleScreenMirror.setText(uiText(R.string.ui_start_mirroring));
+            btnToggleScreenMirror.setBackgroundTintList(android.content.res.ColorStateList.valueOf(KaroTheme.accent(this)));
         } else if (isBt) {
-            tvScreenMirrorStatus.setText("Bluetooth bağlı — Wi-Fi bağlantısı gereklidir");
+            tvScreenMirrorStatus.setText(uiText(R.string.ui_bluetooth_connected_wi_fi_required));
             tvScreenMirrorStatus.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
-            btnToggleScreenMirror.setText("Yansıtmayı Başlat");
+            btnToggleScreenMirror.setText(uiText(R.string.ui_start_mirroring));
             btnToggleScreenMirror.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.bg_input));
         } else {
-            tvScreenMirrorStatus.setText("Hazır · H.264 AES-256 Şifreli");
+            tvScreenMirrorStatus.setText(uiText(R.string.ui_ready_h_264_aes_256_encrypted));
             tvScreenMirrorStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            btnToggleScreenMirror.setText("Yansıtmayı Başlat");
-            btnToggleScreenMirror.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.accent_blue));
+            btnToggleScreenMirror.setText(uiText(R.string.ui_start_mirroring));
+            btnToggleScreenMirror.setBackgroundTintList(android.content.res.ColorStateList.valueOf(KaroTheme.accent(this)));
         }
 
+        btnToggleScreenMirror.setTextColor(getColor(!streaming && (pending || (connected && isBt))
+                ? R.color.text_primary : R.color.karo_ink));
         if (tvScreenMirrorMeta != null) {
             int aw = com.agamen.agabridge.service.ScreenMirrorService.getActiveWidth();
             int ah = com.agamen.agabridge.service.ScreenMirrorService.getActiveHeight();
             if (streaming && aw > 0 && ah > 0) {
                 tvScreenMirrorMeta.setText(String.format(Locale.US,
-                        "Yayın çözünürlüğü: %dx%d · Uçtan uca AES-256-GCM şifreli video kanalı aktif.", aw, ah));
+                        uiText(R.string.ui_resolution_dx_d_end_to_end_aes_256_gcm_encryption), aw, ah));
             } else {
                 tvScreenMirrorMeta.setText(
-                        "Yalnızca Wi-Fi bağlantısında çalışır. Görüntü donanım H.264 ile kodlanıp uçtan uca AES-256-GCM şifreli olarak masaüstüne aktarılır.");
+                        uiText(R.string.ui_wi_fi_only_video_uses_hardware_h_264_encoding_and));
             }
         }
 
@@ -2517,11 +2576,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         boolean touchEnabled = bridgeService != null && bridgeService.isTouchAccessibilityEnabled();
         if (tvTouchAccessStatus != null) {
             if (!pluginInstalled) {
-                tvTouchAccessStatus.setText("Bilgisayardan dokunabilmek için isteğe bağlı AgaBridge-Plugin.apk eklentisini kurun. Eklenti olmadan da ekranı izleyebilirsiniz.");
+                tvTouchAccessStatus.setText(uiText(R.string.ui_install_agabridge_plugin_apk_for_remote_touch_you));
             } else if (touchEnabled) {
-                tvTouchAccessStatus.setText("Eklenti aktif — masaüstünden dokunma, kaydırma ve geri tuşu çalışıyor.");
+                tvTouchAccessStatus.setText(uiText(R.string.ui_plugin_active_touch_scrolling_and_back_navigation));
             } else {
-                tvTouchAccessStatus.setText("AgaBridge Eklenti kurulu; dokunma kontrolünü eklenti içinden açın.");
+                tvTouchAccessStatus.setText(uiText(R.string.ui_plugin_installed_enable_touch_control_in_the_plugi));
             }
             tvTouchAccessStatus.setTextColor(ContextCompat.getColor(
                     this,
@@ -2529,7 +2588,24 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             ));
         }
         if (btnTouchAccessSettings != null) {
-            btnTouchAccessSettings.setText(!pluginInstalled ? "Eklenti Yok" : (touchEnabled ? "Ayarlar" : "Eklentiyi Aç"));
+            btnTouchAccessSettings.setText(!pluginInstalled ? uiText(R.string.ui_plugin_missing) : (touchEnabled ? uiText(R.string.ui_settings) : uiText(R.string.ui_open_plugin)));
+        }
+    }
+
+    private boolean isPairingInProgress() {
+        return bridgeService != null && !bridgeService.isConnected() && bridgeService.isConnectingOrConnected();
+    }
+
+    private void setPairingExpanded(boolean expanded) {
+        boolean connecting = isPairingInProgress();
+        pairingExpanded = expanded || connecting;
+        btnPairOptions.setText(connecting ? uiText(R.string.ui_connecting_97) :
+                pairingExpanded ? uiText(R.string.ui_hide_options) : uiText(R.string.ui_bluetooth_and_code));
+        btnPairOptions.setEnabled(!connecting);
+        findViewById(R.id.btnScanQr).setEnabled(!connecting);
+        animateConnectionPanel(!pairingExpanded);
+        if (pairingExpanded && activePage == PAGE_CONNECTION) {
+            pageConnection.post(() -> ((android.widget.ScrollView) pageConnection).smoothScrollTo(0, 0));
         }
     }
 
@@ -2579,13 +2655,22 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             return;
         }
         uiHandler.removeCallbacks(mediaUiTickRunnable);
+        boolean hasTrack = bridgeService.isConnected() && bridgeService.isMediaActive();
+        ImageView quickArt = findViewById(R.id.quickMediaArt);
+        TextView quickTitle = findViewById(R.id.quickMediaTitle);
+        Bitmap artwork = hasTrack ? bridgeService.getMediaArtwork() : null;
+        quickArt.setImageBitmap(artwork);
+        quickArt.setVisibility(artwork == null ? View.GONE : View.VISIBLE);
+        MediaWaveView wave = findViewById(R.id.quickWave);
+        wave.setVisibility(artwork == null ? View.VISIBLE : View.GONE);
+        wave.setPlaying(hasTrack && bridgeService.isMediaPlaying());
+        quickTitle.setText(hasTrack && !bridgeService.getMediaTitle().isEmpty()
+                ? bridgeService.getMediaTitle() : uiText(R.string.ui_media));
         if (!bridgeService.isConnected()) {
             if (cardHomeConnectedBar != null) {
                 cardHomeConnectedBar.setVisibility(View.GONE);
             }
-            if (gridHomeQuickTiles != null) {
-                gridHomeQuickTiles.setVisibility(View.GONE);
-            }
+            btnHomeQuickScreen.setAlpha(1f);
             if (cardHomeLastClip != null) {
                 cardHomeLastClip.setVisibility(View.GONE);
             }
@@ -2596,16 +2681,13 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             cardHomeConnectedBar.setVisibility(View.VISIBLE);
             if (tvHomeConnectedName != null) {
                 String peer = bridgeService.getConnectedPeerName();
-                tvHomeConnectedName.setText(peer == null || peer.isEmpty() ? "Masaüstü" : peer);
+                tvHomeConnectedName.setText(peer == null || peer.isEmpty() ? uiText(R.string.ui_desktop) : peer);
             }
             if (tvHomeConnectedSub != null) {
                 tvHomeConnectedSub.setText(bridgeService.isBluetoothConnection()
-                        ? "AES-256 Şifreli · Bluetooth"
-                        : "AES-256 Şifreli · Wi-Fi");
+                        ? uiText(R.string.ui_aes_256_encrypted_bluetooth)
+                        : uiText(R.string.ui_aes_256_encrypted_wi_fi));
             }
-        }
-        if (gridHomeQuickTiles != null) {
-            gridHomeQuickTiles.setVisibility(View.VISIBLE);
         }
         if (btnHomeQuickScreen != null) {
             btnHomeQuickScreen.setAlpha(bridgeService.isBluetoothConnection() ? 0.55f : 1.0f);
@@ -2616,10 +2698,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         cardHomeMedia.setVisibility(View.VISIBLE);
         boolean active = bridgeService.isMediaActive();
         if (!active) {
-            tvMediaPlayer.setText("Bilgisayarda Çalan Medya");
-            tvMediaStatus.setText("Boşta");
+            tvMediaPlayer.setText(uiText(R.string.ui_desktop_media));
+            tvMediaStatus.setText(uiText(R.string.ui_idle));
             tvMediaStatus.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
-            tvMediaTitle.setText("Şu an çalan medya yok");
+            tvMediaTitle.setText(uiText(R.string.ui_nothing_playing));
             tvMediaArtist.setVisibility(View.GONE);
             if (mediaSeekSection != null) {
                 mediaSeekSection.setVisibility(View.GONE);
@@ -2646,12 +2728,12 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
         String player = bridgeService.getMediaPlayer();
         boolean playing = bridgeService.isMediaPlaying();
-        tvMediaPlayer.setText(player.isEmpty() ? "Bilgisayarda Çalan Medya" : player);
-        tvMediaStatus.setText(playing ? "● Çalıyor" : "Duraklatıldı");
+        tvMediaPlayer.setText(player.isEmpty() ? uiText(R.string.ui_desktop_media) : player);
+        tvMediaStatus.setText(playing ? uiText(R.string.ui_playing) : uiText(R.string.ui_paused));
         tvMediaStatus.setTextColor(ContextCompat.getColor(this, playing ? R.color.status_green : R.color.status_amber));
 
         String title = bridgeService.getMediaTitle();
-        tvMediaTitle.setText(title.isEmpty() ? "Medya oynatılıyor" : title);
+        tvMediaTitle.setText(title.isEmpty() ? uiText(R.string.ui_playing_media) : title);
 
         String artist = bridgeService.getMediaArtist();
         String album = bridgeService.getMediaAlbum();
@@ -2731,7 +2813,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         }
         if (bridgeService == null || !bridgeService.isConnected()) {
             gamepadView.setInteractive(false);
-            tvGamepadStateInfo.setText("Bağlı değil");
+            tvGamepadStateInfo.setText(uiText(R.string.ui_disconnected));
             tvGamepadStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
             tvHeaderLatency.setVisibility(View.GONE);
             tvGamepadLatency.setText("Ping: --");
@@ -2741,17 +2823,17 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
         if (bridgeService.isRemoteGamepadEnabled()) {
             gamepadView.setInteractive(true);
-            tvGamepadStateInfo.setText("Kol Aktif");
+            tvGamepadStateInfo.setText(uiText(R.string.ui_gamepad_active));
             tvGamepadStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_green));
         } else {
             gamepadView.setInteractive(false);
-            tvGamepadStateInfo.setText("İzin bekleniyor");
+            tvGamepadStateInfo.setText(uiText(R.string.ui_waiting_for_permission));
             tvGamepadStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
         }
 
         if (!bridgeService.isShowLatency()) {
             tvHeaderLatency.setVisibility(View.GONE);
-            tvGamepadLatency.setText("Gecikme: Kapalı");
+            tvGamepadLatency.setText(uiText(R.string.ui_latency_off));
             tvGamepadLatency.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
         } else {
             double ms = bridgeService.getLastLatencyMs();
@@ -2771,7 +2853,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     private void updateRemoteMouseUiState() {
         if (bridgeService == null || !bridgeService.isConnected()) {
             touchpadView.setInteractive(false);
-            tvMouseStateInfo.setText("Önce masaüstüne bağlanın");
+            tvMouseStateInfo.setText(uiText(R.string.ui_connect_to_a_computer_first_113));
             tvMouseStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
             btnMouseLeft.setAlpha(0.55f);
             btnMouseRight.setAlpha(0.55f);
@@ -2779,14 +2861,14 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             hideRemoteKeyboard();
         } else if (bridgeService.isRemoteMouseEnabled()) {
             touchpadView.setInteractive(true);
-            tvMouseStateInfo.setText("Uzak Fare Aktif");
+            tvMouseStateInfo.setText(uiText(R.string.ui_remote_mouse_active));
             tvMouseStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_green));
             btnMouseLeft.setAlpha(1.0f);
             btnMouseRight.setAlpha(1.0f);
             btnKeyboardContainer.setAlpha(1.0f);
         } else {
             touchpadView.setInteractive(false);
-            tvMouseStateInfo.setText("Masaüstünden izin bekleniyor");
+            tvMouseStateInfo.setText(uiText(R.string.ui_waiting_for_desktop_permission));
             tvMouseStateInfo.setTextColor(ContextCompat.getColor(this, R.color.status_amber));
             btnMouseLeft.setAlpha(0.55f);
             btnMouseRight.setAlpha(0.55f);
@@ -2818,11 +2900,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             TextView tvContent = itemView.findViewById(R.id.tvItemContent);
 
             if (entry.isFromDesktop()) {
-                tvSource.setText("Masaüstü");
+                tvSource.setText(uiText(R.string.ui_desktop));
                 tvSource.setBackgroundResource(R.drawable.bg_badge_desktop);
                 tvSource.setTextColor(ContextCompat.getColor(this, R.color.badge_desktop_fg));
             } else {
-                tvSource.setText("Telefon");
+                tvSource.setText(uiText(R.string.ui_phone));
                 tvSource.setBackgroundResource(R.drawable.bg_badge_phone);
                 tvSource.setTextColor(ContextCompat.getColor(this, R.color.badge_phone_fg));
             }
@@ -2842,8 +2924,17 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         }
         List<NotificationEntry> items = bridgeService.getNotificationHistory();
         renderHomeDesktopNotifications(items);
+        android.content.SharedPreferences prefs = getSharedPreferences("karo", MODE_PRIVATE);
+        NotificationBadge badge = new NotificationBadge(items, prefs.getLong("notificationsRead", 0L));
+        int unseen = badge.count;
+        if (activePage == PAGE_NOTIFICATIONS && unseen > 0) {
+            prefs.edit().putLong("notificationsRead", badge.latest).apply();
+            unseen = 0;
+        }
+        ((TextView)findViewById(R.id.quickNotifTitle)).setText(
+                unseen == 0 ? uiText(R.string.ui_notifications) : uiText(R.string.ui_notifications_117) + unseen);
         if (tvNotificationsCount != null) {
-            tvNotificationsCount.setText("Bildirim Geçmişi (" + items.size() + ")");
+            tvNotificationsCount.setText(uiText(R.string.ui_notification_history) + items.size() + ")");
         }
         notificationsListContainer.removeAllViews();
         if (items.isEmpty()) {
@@ -2876,14 +2967,17 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             topRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
             TextView tvMeta = new TextView(this);
-            String appTag = entry.getApp().isEmpty() ? entry.getSource() : entry.getApp();
-            tvMeta.setText(entry.getSource() + " · " + appTag + " · " + entry.getFormattedTime());
+            String sourceLabel = NotificationEntry.SOURCE_DESKTOP.equals(entry.getSource())
+                    ? uiText(R.string.ui_desktop) : NotificationEntry.SOURCE_PHONE.equals(entry.getSource())
+                    ? uiText(R.string.ui_phone) : entry.getSource();
+            String appTag = entry.getApp().isEmpty() ? sourceLabel : entry.getApp();
+            tvMeta.setText(sourceLabel + " · " + appTag + " · " + entry.getFormattedTime());
             tvMeta.setTextSize(11f);
             boolean isCall = "CALL_RINGING".equals(entry.getKind()) || "CALL_MISSED".equals(entry.getKind());
             int metaColor = isCall
                     ? ContextCompat.getColor(this, R.color.status_green)
                     : (NotificationEntry.SOURCE_DESKTOP.equals(entry.getSource())
-                    ? ContextCompat.getColor(this, R.color.accent_blue)
+                    ? KaroTheme.accent(this)
                     : ContextCompat.getColor(this, R.color.text_secondary));
             tvMeta.setTextColor(metaColor);
             LinearLayout.LayoutParams metaLp = new LinearLayout.LayoutParams(
@@ -2894,7 +2988,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             tvMeta.setLayoutParams(metaLp);
 
             TextView tvDelete = new TextView(this);
-            tvDelete.setText("Sil");
+            tvDelete.setText(uiText(R.string.ui_delete));
             tvDelete.setTextSize(12f);
             tvDelete.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
             tvDelete.setPadding(dp(8), dp(2), dp(2), dp(2));
@@ -2935,19 +3029,18 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
                 card.addView(tvBody);
             }
 
-            card.setOnClickListener(v -> {
-                String copyText = entry.getCopyableText();
-                if (!copyText.isEmpty()) {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("AgaBridge", copyText));
-                        showToast("Bildirim metni kopyalandı.");
-                    }
-                }
-            });
+            card.setFocusable(true);
+            card.setOnClickListener(v -> showNotificationDetails(entry));
 
             notificationsListContainer.addView(card);
         }
+    }
+
+    private void showNotificationDetails(NotificationEntry entry) {
+        DarkDialogs.showNotificationDetails(this, entry, () -> {
+            String text = entry.getCopyableText();
+            if (!text.isEmpty()) copyToAndroidClipboard(text, true);
+        });
     }
 
     private void renderHomeDesktopNotifications(List<NotificationEntry> allItems) {
@@ -2973,7 +3066,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             row.setLayoutParams(lp);
 
             View stripe = new View(this);
-            stripe.setBackgroundColor(ContextCompat.getColor(this, R.color.accent_blue));
+            stripe.setBackgroundColor(KaroTheme.accent(this));
             LinearLayout.LayoutParams stripeLp = new LinearLayout.LayoutParams(dp(3), dp(36));
             stripeLp.setMarginEnd(dp(10));
             stripe.setLayoutParams(stripeLp);
@@ -2984,9 +3077,9 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             contentCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView meta = new TextView(this);
-            String appTag = entry.getApp().isEmpty() ? "Masaüstü" : entry.getApp();
+            String appTag = entry.getApp().isEmpty() ? uiText(R.string.ui_desktop) : entry.getApp();
             meta.setText(appTag + " · " + entry.getFormattedTime());
-            meta.setTextColor(ContextCompat.getColor(this, R.color.accent_blue));
+            meta.setTextColor(KaroTheme.accent(this));
             meta.setTextSize(11f);
             contentCol.addView(meta);
 
@@ -3008,16 +3101,8 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             }
             row.addView(contentCol);
 
-            row.setOnClickListener(v -> {
-                String copyText = entry.getCopyableText();
-                if (!copyText.isEmpty()) {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("AgaBridge", copyText));
-                        showToast("Bildirim metni kopyalandı.");
-                    }
-                }
-            });
+            row.setFocusable(true);
+            row.setOnClickListener(v -> showNotificationDetails(entry));
 
             homeDesktopNotifsContainer.addView(row);
             shown++;
@@ -3051,11 +3136,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
             tvName.setText(entry.getFileName());
             tvMeta.setText(entry.getFormattedSize() + " • " + entry.getTimeText());
             if (entry.isDownloaded()) {
-                tvDownload.setText("İndirildi");
+                tvDownload.setText(uiText(R.string.ui_downloaded));
                 tvDownload.setTextColor(ContextCompat.getColor(this, R.color.status_green));
             } else {
-                tvDownload.setText("İndir");
-                tvDownload.setTextColor(ContextCompat.getColor(this, R.color.accent_blue));
+                tvDownload.setText(uiText(R.string.ui_download));
+                tvDownload.setTextColor(KaroTheme.accent(this));
             }
             tvDownload.setOnClickListener(v -> {
                 if (bridgeService != null) {
@@ -3069,21 +3154,25 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     @Override
     public void onFileProgress(String fileName, int percent) {
+        incomingPercent = fileName == null || fileName.isEmpty() ? -1 : percent;
+        refreshQuickFile();
         if (percent < 0 || fileName == null || fileName.isEmpty()) {
             tvFileProgress.setVisibility(View.GONE);
         } else {
             tvFileProgress.setVisibility(View.VISIBLE);
-            tvFileProgress.setText("Alınıyor: " + fileName + " (%" + percent + ")");
+            tvFileProgress.setText(uiText(R.string.ui_receiving_121) + fileName + " (%" + percent + ")");
         }
     }
 
     @Override
     public void onFileSendProgress(String fileName, int percent) {
+        outgoingPercent = fileName == null || fileName.isEmpty() ? -1 : percent;
+        refreshQuickFile();
         if (percent < 0 || fileName == null || fileName.isEmpty()) {
             tvFileSendProgress.setVisibility(View.GONE);
         } else {
             tvFileSendProgress.setVisibility(View.VISIBLE);
-            tvFileSendProgress.setText("Gönderiliyor: " + fileName + " (%" + percent + ")");
+            tvFileSendProgress.setText(uiText(R.string.ui_sending_122) + fileName + " (%" + percent + ")");
         }
     }
 
@@ -3100,11 +3189,11 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
     @Override
     public void onBluetoothAuthRejected(String btAddress, String btName, String reason) {
         String cleanReason = (reason == null || reason.trim().isEmpty())
-                ? "Eşleştirme kodu veya oturum reddedildi."
+                ? uiText(R.string.ui_pairing_code_or_session_rejected)
                 : reason.trim();
         showToast(cleanReason);
-        String targetLabel = (btName == null || btName.trim().isEmpty()) ? "Masaüstü" : btName.trim();
-        String banner = cleanReason + " " + targetLabel + " ekranındaki güncel 6 haneli kodu gir.";
+        String targetLabel = (btName == null || btName.trim().isEmpty()) ? uiText(R.string.ui_desktop) : btName.trim();
+        String banner = cleanReason + " " + targetLabel + uiText(R.string.ui_enter_the_current_6_digit_code_shown_here);
         openBluetoothConnectSheet(btAddress == null ? "" : btAddress, banner, true);
     }
 
@@ -3115,7 +3204,7 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
         boolean connected = bridgeService != null && bridgeService.isConnected();
         cardHomeLastClip.setVisibility(connected ? View.VISIBLE : View.GONE);
         if (items == null || items.isEmpty()) {
-            tvHomeLastClipText.setText("Henüz senkronize edilen pano öğesi yok.");
+            tvHomeLastClipText.setText(uiText(R.string.ui_no_synced_clipboard_items_yet));
             tvHomeLastClipText.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
             btnHomeCopyLastClip.setVisibility(View.GONE);
             btnHomeCopyLastClip.setOnClickListener(null);
@@ -3135,5 +3224,10 @@ public class MainActivity extends AppCompatActivity implements BridgeService.UiL
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private String profileName(GamepadProfile profile) {
+        return GamepadProfile.PRESET_CONSOLE_ID.equals(profile.getId())
+                ? uiText(R.string.ui_console) : profile.getName();
     }
 }

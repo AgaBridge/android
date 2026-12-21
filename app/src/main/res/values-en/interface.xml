@@ -1,0 +1,401 @@
+<resources>
+    <string name="language_label">Language</string>
+    <string name="ui_1_choose_computer" formatted="false">"1. Choose computer"</string>
+    <string name="ui_2_pairing_code" formatted="false">"2. Pairing code"</string>
+    <string name="ui_4_way_control" formatted="false">"4-way control"</string>
+    <string name="ui_6_digit_code" formatted="false">"6-digit code"</string>
+    <string name="ui_a_button" formatted="false">"A button"</string>
+    <string name="ui_accent_color" formatted="false">"Accent color"</string>
+    <string name="ui_accent_color_364" formatted="false">"Accent color"</string>
+    <string name="ui_active" formatted="false">"Active"</string>
+    <string name="ui_active_encrypted_h_264_stream" formatted="false">"Active · Encrypted H.264 stream"</string>
+    <string name="ui_active_in_background" formatted="false">" (active in background)"</string>
+    <string name="ui_add" formatted="false">"+ Add"</string>
+    <string name="ui_add_item_or_shortcut" formatted="false">"Add item or shortcut"</string>
+    <string name="ui_add_keyboard_shortcuts_as_buttons_on_custom_gamepa" formatted="false">"Add keyboard shortcuts as buttons on custom gamepads."</string>
+    <string name="ui_add_shortcut" formatted="false">"+ Add shortcut"</string>
+    <string name="ui_aes_256_encrypted_bluetooth" formatted="false">"AES-256 encrypted · Bluetooth"</string>
+    <string name="ui_aes_256_encrypted_wi_fi" formatted="false">"AES-256 encrypted · Wi-Fi"</string>
+    <string name="ui_agabridge_background_connection" formatted="false">"AgaBridge background connection"</string>
+    <string name="ui_agabridge_screen_mirroring" formatted="false">"AgaBridge screen mirroring"</string>
+    <string name="ui_aim_fire" formatted="false">"Aim &amp; fire"</string>
+    <string name="ui_align_qr_code_in_frame" formatted="false">"Align QR code in frame"</string>
+    <string name="ui_allow_access" formatted="false">"Allow access"</string>
+    <string name="ui_allow_access_to_forward_app_notifications_to_your" formatted="false">"Allow access to forward app notifications to your computer."</string>
+    <string name="ui_allow_accessibility_access_for_touch_scrolling_and" formatted="false">"Allow accessibility access for touch, scrolling and back navigation."</string>
+    <string name="ui_allow_notification_access_to_forward_whatsapp_sms" formatted="false">"Allow notification access to forward WhatsApp, SMS and other app notifications to your computer."</string>
+    <string name="ui_amber_circle" formatted="false">"Amber circle"</string>
+    <string name="ui_apply" formatted="false">"Apply"</string>
+    <string name="ui_b_button" formatted="false">"B button"</string>
+    <string name="ui_back_menu" formatted="false">"Back / menu"</string>
+    <string name="ui_background_time_expired_open_agabridge_to_continue" formatted="false">"Background time expired. Open AgaBridge to continue."</string>
+    <string name="ui_basic" formatted="false">"Basic"</string>
+    <string name="ui_blank" formatted="false">"Blank"</string>
+    <string name="ui_blue" formatted="false">"Blue"</string>
+    <string name="ui_blue_circle" formatted="false">"Blue circle"</string>
+    <string name="ui_bluetooth_and_code" formatted="false">"Bluetooth and code  ›"</string>
+    <string name="ui_bluetooth_connected_wi_fi_required" formatted="false">"Bluetooth connected — Wi-Fi required"</string>
+    <string name="ui_bluetooth_connection_permission_required" formatted="false">"Bluetooth connection permission required."</string>
+    <string name="ui_bluetooth_is_off" formatted="false">"Bluetooth is off."</string>
+    <string name="ui_bluetooth_is_off_turn_it_on_to_connect" formatted="false">"Bluetooth is off. Turn it on to connect."</string>
+    <string name="ui_bluetooth_is_unavailable_on_this_device" formatted="false">"Bluetooth is unavailable on this device."</string>
+    <string name="ui_bluetooth_pairing_permission_required" formatted="false">"Bluetooth pairing permission required."</string>
+    <string name="ui_bluetooth_permission_required" formatted="false">"Bluetooth permission required."</string>
+    <string name="ui_bluetooth_permission_required_63" formatted="false">"Bluetooth permission required."</string>
+    <string name="ui_bluetooth_scan_permission_required" formatted="false">"Bluetooth scan permission required."</string>
+    <string name="ui_bluetooth_scan_permission_required_65" formatted="false">"Bluetooth scan permission required."</string>
+    <string name="ui_bt_settings" formatted="false">"BT settings"</string>
+    <string name="ui_camera" formatted="false">"Camera"</string>
+    <string name="ui_camera_area" formatted="false">"Camera area"</string>
+    <string name="ui_camera_area_drag" formatted="false">"CAMERA AREA (drag)"</string>
+    <string name="ui_camera_area_sensitivity" formatted="false">"Camera area sensitivity"</string>
+    <string name="ui_camera_permission_is_required_to_scan_qr_codes" formatted="false">"Camera permission is required to scan QR codes."</string>
+    <string name="ui_cancel" formatted="false">"Cancel"</string>
+    <string name="ui_cancel_196" formatted="false">"Cancel"</string>
+    <string name="ui_cancel_connection" formatted="false">"Cancel connection"</string>
+    <string name="ui_cannot_create_file_in_downloads" formatted="false">"Cannot create file in Downloads."</string>
+    <string name="ui_cannot_open_bluetooth_settings" formatted="false">"Cannot open Bluetooth settings."</string>
+    <string name="ui_cannot_open_screen_sharing_prompt" formatted="false">"Cannot open screen sharing prompt."</string>
+    <string name="ui_cannot_read_file" formatted="false">"Cannot read file."</string>
+    <string name="ui_cannot_receive_file" formatted="false">"Cannot receive file: "</string>
+    <string name="ui_cannot_send_file" formatted="false">"Cannot send file: "</string>
+    <string name="ui_cannot_start_bluetooth_scan" formatted="false">"Cannot start Bluetooth scan."</string>
+    <string name="ui_cannot_start_screen_sharing" formatted="false">"Cannot start screen sharing."</string>
+    <string name="ui_cannot_start_screen_sharing_service" formatted="false">"Cannot start screen sharing service."</string>
+    <string name="ui_choose_a_computer_to_connect_to" formatted="false">"Choose a computer to connect to."</string>
+    <string name="ui_choose_a_file_on_your_phone_to_send_to_downloads_a" formatted="false">"Choose a file on your phone to send to Downloads/AgaBridge on your computer."</string>
+    <string name="ui_choose_a_key_combination_and_add_it_as_a_gamepad_b" formatted="false">"Choose a key combination and add it as a gamepad button."</string>
+    <string name="ui_choose_and_send_file" formatted="false">"Choose and send file"</string>
+    <string name="ui_choose_your_computer_and_enter_the_6_digit_code" formatted="false">"Choose your computer and enter the 6-digit code."</string>
+    <string name="ui_choose_your_computer_and_enter_the_6_digit_pairing" formatted="false">"Choose your computer and enter the 6-digit pairing code."</string>
+    <string name="ui_circle" formatted="false">"Circle"</string>
+    <string name="ui_clear" formatted="false">"Clear"</string>
+    <string name="ui_clipboard" formatted="false">"Clipboard"</string>
+    <string name="ui_clipboard_history" formatted="false">"Clipboard history"</string>
+    <string name="ui_close" formatted="false">"Close"</string>
+    <string name="ui_computer" formatted="false">"Computer"</string>
+    <string name="ui_computer_not_paired_scan_and_select_it_from_the_li" formatted="false">"Computer not paired. Scan and select it from the list."</string>
+    <string name="ui_computer_rejected_the_video_stream" formatted="false">"Computer rejected the video stream."</string>
+    <string name="ui_connect" formatted="false">"Connect"</string>
+    <string name="ui_connect_to_a_computer_first" formatted="false">"Connect to a computer first."</string>
+    <string name="ui_connect_to_a_computer_first_113" formatted="false">"Connect to a computer first"</string>
+    <string name="ui_connect_to_ncomputer" formatted="false">"Connect to\ncomputer"</string>
+    <string name="ui_connect_to_your_computer_before_sending_a_file" formatted="false">"Connect to your computer before sending a file."</string>
+    <string name="ui_connect_to_your_computer_to_control_media" formatted="false">"Connect to your computer to control media."</string>
+    <string name="ui_connect_via_bluetooth" formatted="false">"Connect via Bluetooth"</string>
+    <string name="ui_connect_via_qr_or_a_new_code" formatted="false">" Connect via QR or a new code."</string>
+    <string name="ui_connect_with_code" formatted="false">"Connect with code"</string>
+    <string name="ui_connected" formatted="false">"Connected: "</string>
+    <string name="ui_connected_154" formatted="false">" connected."</string>
+    <string name="ui_connected_device" formatted="false">"Connected device: "</string>
+    <string name="ui_connected_via_bluetooth" formatted="false">" connected via Bluetooth."</string>
+    <string name="ui_connecting" formatted="false">"Connecting..."</string>
+    <string name="ui_connecting_135" formatted="false">" — connecting..."</string>
+    <string name="ui_connecting_149" formatted="false">") — connecting..."</string>
+    <string name="ui_connecting_97" formatted="false">"Connecting…"</string>
+    <string name="ui_connecting_via_bluetooth" formatted="false">" — connecting via Bluetooth..."</string>
+    <string name="ui_connection" formatted="false">"Connection"</string>
+    <string name="ui_connection_canceled" formatted="false">"Connection canceled."</string>
+    <string name="ui_connection_error" formatted="false">"Connection error"</string>
+    <string name="ui_console" formatted="false">"Console"</string>
+    <string name="ui_console_buttons" formatted="false">"Console buttons"</string>
+    <string name="ui_console_gta_and_pubg_are_presets_create_a_layout_t" formatted="false">"Console, GTA and PUBG are presets. Create a layout to move controls and shortcuts anywhere."</string>
+    <string name="ui_control_from_computer" formatted="false">"Control from computer"</string>
+    <string name="ui_controls" formatted="false">" controls"</string>
+    <string name="ui_copied_to_phone_clipboard" formatted="false">"Copied to phone clipboard."</string>
+    <string name="ui_copy" formatted="false">"Copy"</string>
+    <string name="ui_copy_layout" formatted="false">" — Copy layout"</string>
+    <string name="ui_copy_this_preset_and_open_the_editor" formatted="false">"Copy this preset and open the editor."</string>
+    <string name="ui_could_not_be_saved_on_desktop" formatted="false">" could not be saved on desktop."</string>
+    <string name="ui_could_not_be_sent" formatted="false">" could not be sent."</string>
+    <string name="ui_could_not_finish_file" formatted="false">"Could not finish file: "</string>
+    <string name="ui_could_not_open_agabridge_plugin" formatted="false">"Could not open AgaBridge Plugin."</string>
+    <string name="ui_could_not_scan_qr" formatted="false">"Could not scan QR: "</string>
+    <string name="ui_could_not_start_pairing_try_bluetooth_settings" formatted="false">"Could not start pairing. Try Bluetooth settings."</string>
+    <string name="ui_custom" formatted="false">" (Custom)"</string>
+    <string name="ui_custom_254" formatted="false">"Custom "</string>
+    <string name="ui_custom_44" formatted="false">" Custom"</string>
+    <string name="ui_d_pad" formatted="false">"D-pad"</string>
+    <string name="ui_d_pad_306" formatted="false">"D-pad"</string>
+    <string name="ui_default" formatted="false">" (Default)"</string>
+    <string name="ui_delete" formatted="false">"Delete"</string>
+    <string name="ui_desktop" formatted="false">"Desktop"</string>
+    <string name="ui_desktop_connection" formatted="false">"Desktop connection"</string>
+    <string name="ui_desktop_media" formatted="false">"Desktop media"</string>
+    <string name="ui_desktop_notification" formatted="false">"Desktop notification"</string>
+    <string name="ui_desktop_notifications" formatted="false">"Desktop notifications"</string>
+    <string name="ui_desktop_notifications_phone_calls_and_app_alerts_w" formatted="false">"Desktop notifications, phone calls and app alerts will appear here after syncing."</string>
+    <string name="ui_desktop_shortcut" formatted="false">"Desktop shortcut"</string>
+    <string name="ui_device_not_paired_enter_the_code_and_confirm_syste" formatted="false">"Device not paired. Enter the code and confirm system pairing."</string>
+    <string name="ui_devices_found" formatted="false">" devices found)."</string>
+    <string name="ui_disconnect" formatted="false">"Disconnect"</string>
+    <string name="ui_disconnect_197" formatted="false">"Disconnect"</string>
+    <string name="ui_disconnect_334" formatted="false">"Disconnect"</string>
+    <string name="ui_disconnect_from_your_computer" formatted="false">"Disconnect from your computer?"</string>
+    <string name="ui_disconnected" formatted="false">"Disconnected"</string>
+    <string name="ui_display_label" formatted="false">"Display label"</string>
+    <string name="ui_download" formatted="false">"Download"</string>
+    <string name="ui_download_failed" formatted="false">"Download failed: "</string>
+    <string name="ui_downloaded" formatted="false">"Downloaded"</string>
+    <string name="ui_dragging" formatted="false">"Dragging"</string>
+    <string name="ui_driving_camera" formatted="false">"Driving &amp; camera"</string>
+    <string name="ui_e_g_482_910" formatted="false">"E.g. 482-910"</string>
+    <string name="ui_e_g_quick_save_map_inventory" formatted="false">"E.g. Quick save, Map, Inventory"</string>
+    <string name="ui_e_g_skyrim_ets_2" formatted="false">"E.g. Skyrim, ETS 2"</string>
+    <string name="ui_e_g_skyrim_ets_2_custom" formatted="false">"E.g. Skyrim, ETS 2, Custom"</string>
+    <string name="ui_edit" formatted="false">"Edit"</string>
+    <string name="ui_enable_control_in_the_desktop_gamepad_tab" formatted="false">"Enable control in the desktop Gamepad tab."</string>
+    <string name="ui_enable_control_in_the_desktop_remote_mouse_tab" formatted="false">"Enable control in the desktop Remote mouse tab."</string>
+    <string name="ui_enable_gamepad_on_your_computer" formatted="false">"Enable Gamepad on your computer"</string>
+    <string name="ui_enable_remote_mouse_on_your_computer" formatted="false">"Enable Remote mouse on your computer"</string>
+    <string name="ui_enter_a_valid_port" formatted="false">"Enter a valid port."</string>
+    <string name="ui_enter_text_to_send" formatted="false">"Enter text to send."</string>
+    <string name="ui_enter_the_6_digit_code_from_the_bluetooth_tab" formatted="false">" — enter the 6-digit code from the Bluetooth tab."</string>
+    <string name="ui_enter_the_6_digit_code_shown_on_your_computer" formatted="false">"Enter the 6-digit code shown on your computer."</string>
+    <string name="ui_enter_the_6_digit_pairing_code" formatted="false">"Enter the 6-digit pairing code."</string>
+    <string name="ui_enter_the_code_from_the_bluetooth_tab_on_your_comp" formatted="false">"Enter the code from the Bluetooth tab on your computer."</string>
+    <string name="ui_enter_the_current_6_digit_code_shown_here" formatted="false">" — enter the current 6-digit code shown here."</string>
+    <string name="ui_enter_your_computer_ip_address" formatted="false">"Enter your computer IP address."</string>
+    <string name="ui_file" formatted="false">"File"</string>
+    <string name="ui_file_exceeds_the_2_gb_limit" formatted="false">"File exceeds the 2 GB limit: "</string>
+    <string name="ui_file_exceeds_the_2_gb_limit_160" formatted="false">"File exceeds the 2 GB limit."</string>
+    <string name="ui_file_not_found_in_cache" formatted="false">"File not found in cache."</string>
+    <string name="ui_file_ready_it_will_be_sent_when_connected" formatted="false">"File ready. It will be sent when connected."</string>
+    <string name="ui_file_received" formatted="false">"File received: "</string>
+    <string name="ui_file_received_tap_download_to_save" formatted="false">"File received (tap Download to save): "</string>
+    <string name="ui_file_transfer" formatted="false">"File transfer"</string>
+    <string name="ui_file_write_error" formatted="false">"File write error: "</string>
+    <string name="ui_files" formatted="false">"Files"</string>
+    <string name="ui_files_from_your_computer_appear_here_tap_download" formatted="false">"Files from your computer appear here. Tap Download to save a file to Downloads."</string>
+    <string name="ui_flash_off" formatted="false">"Flash off"</string>
+    <string name="ui_flash_on" formatted="false">"Flash on"</string>
+    <string name="ui_found" formatted="false">"Found: "</string>
+    <string name="ui_from_phone_to_computer" formatted="false">"From phone to computer"</string>
+    <string name="ui_gamepad" formatted="false">"Gamepad"</string>
+    <string name="ui_gamepad_394" formatted="false">"Gamepad"</string>
+    <string name="ui_gamepad_active" formatted="false">"Gamepad active"</string>
+    <string name="ui_gamepad_and_network" formatted="false">"Gamepad and network"</string>
+    <string name="ui_gamepad_button" formatted="false">"Gamepad button"</string>
+    <string name="ui_gamepad_layouts" formatted="false">"Gamepad layouts"</string>
+    <string name="ui_green_circle" formatted="false">"Green circle"</string>
+    <string name="ui_hide_options" formatted="false">"Hide options  ↑"</string>
+    <string name="ui_hide_other_paired_devices" formatted="false">"Hide other paired devices"</string>
+    <string name="ui_home" formatted="false">"Home"</string>
+    <string name="ui_home_326" formatted="false">"Home"</string>
+    <string name="ui_idle" formatted="false">"Idle"</string>
+    <string name="ui_install_agabridge_plugin_apk_for_notifications_cal" formatted="false">"Install AgaBridge-Plugin.apk for notifications, calls and phone media."</string>
+    <string name="ui_install_agabridge_plugin_apk_for_remote_touch_you" formatted="false">"Install AgaBridge-Plugin.apk for remote touch. You can view the screen without it."</string>
+    <string name="ui_install_the_optional_agabridge_plugin_apk_for_this" formatted="false">"Install the optional AgaBridge-Plugin.apk for this feature."</string>
+    <string name="ui_ip_e_g_192_168_1_10" formatted="false">"IP (e.g. 192.168.1.10)"</string>
+    <string name="ui_item_properties" formatted="false">"Item properties"</string>
+    <string name="ui_keeps_the_clipboard_and_file_connection_active_in" formatted="false">"Keeps the clipboard and file connection active in the background."</string>
+    <string name="ui_key_label" formatted="false">"Key label"</string>
+    <string name="ui_keyboard" formatted="false">"Keyboard"</string>
+    <string name="ui_l3_press" formatted="false">"L3 press"</string>
+    <string name="ui_last_connected" formatted="false">"Last connected"</string>
+    <string name="ui_latency_display_disabled" formatted="false">"Latency display disabled."</string>
+    <string name="ui_latency_display_enabled" formatted="false">"Latency display enabled."</string>
+    <string name="ui_latency_off" formatted="false">"Latency: Off"</string>
+    <string name="ui_latest_clipboard" formatted="false">"Latest clipboard"</string>
+    <string name="ui_layout" formatted="false">"Layout: "</string>
+    <string name="ui_layout_359" formatted="false">"Layout"</string>
+    <string name="ui_layout_name" formatted="false">"Layout name"</string>
+    <string name="ui_left_click" formatted="false">"Left click"</string>
+    <string name="ui_left_stick" formatted="false">"Left stick"</string>
+    <string name="ui_left_stick_l" formatted="false">"Left stick (L)"</string>
+    <string name="ui_left_trigger" formatted="false">"Left trigger"</string>
+    <string name="ui_left_trigger_lt" formatted="false">"Left trigger (LT)"</string>
+    <string name="ui_look_axis" formatted="false">"Look axis"</string>
+    <string name="ui_lt_trigger" formatted="false">"LT trigger"</string>
+    <string name="ui_main_key" formatted="false">"Main key"</string>
+    <string name="ui_media" formatted="false">"Media"</string>
+    <string name="ui_mediaprojection_unavailable" formatted="false">"MediaProjection unavailable."</string>
+    <string name="ui_menu" formatted="false">"Menu"</string>
+    <string name="ui_mirror_your_phone" formatted="false">"Mirror your phone"</string>
+    <string name="ui_mirroring_requires_wi_fi" formatted="false">"Mirroring requires Wi-Fi."</string>
+    <string name="ui_mirroring_requires_wi_fi_132" formatted="false">"Mirroring requires Wi-Fi."</string>
+    <string name="ui_mirroring_stopped" formatted="false">"Mirroring stopped."</string>
+    <string name="ui_modifiers_optional" formatted="false">"Modifiers (optional)"</string>
+    <string name="ui_movement_axis" formatted="false">"Movement axis"</string>
+    <string name="ui_name_your_layout_and_choose_a_template" formatted="false">"Name your layout and choose a template."</string>
+    <string name="ui_nearby_devices" formatted="false">"Nearby devices"</string>
+    <string name="ui_new" formatted="false">"New"</string>
+    <string name="ui_new_clipboard" formatted="false">"New clipboard: "</string>
+    <string name="ui_new_desktop_shortcut" formatted="false">"New desktop shortcut"</string>
+    <string name="ui_new_gamepad_layout" formatted="false">"New gamepad layout"</string>
+    <string name="ui_new_layout" formatted="false">"+ New layout"</string>
+    <string name="ui_new_layout_name" formatted="false">"New layout name"</string>
+    <string name="ui_new_text" formatted="false">"New text"</string>
+    <string name="ui_next" formatted="false">"Next"</string>
+    <string name="ui_no_clipboard_items_yet" formatted="false">"No clipboard items yet."</string>
+    <string name="ui_no_clipboard_text_to_send" formatted="false">"No clipboard text to send."</string>
+    <string name="ui_no_custom_shortcuts_yet" formatted="false">"No custom shortcuts yet."</string>
+    <string name="ui_no_desktop_notifications_yet" formatted="false">"No desktop notifications yet."</string>
+    <string name="ui_no_files_received_yet" formatted="false">"No files received yet."</string>
+    <string name="ui_no_new_devices_make_sure_your_computer_is_discover" formatted="false">"No new devices. Make sure your computer is discoverable."</string>
+    <string name="ui_no_notification_text" formatted="false">"No notification text."</string>
+    <string name="ui_no_paired_devices_scan_nearby_or_open_bluetooth_se" formatted="false">"No paired devices. Scan nearby or open Bluetooth settings."</string>
+    <string name="ui_no_paired_devices_scan_or_pair_in_bluetooth_settin" formatted="false">"No paired devices. Scan or pair in Bluetooth settings."</string>
+    <string name="ui_no_synced_clipboard_items_yet" formatted="false">"No synced clipboard items yet."</string>
+    <string name="ui_no_synced_clipboard_items_yet_349" formatted="false">"No synced clipboard items yet."</string>
+    <string name="ui_no_text_on_phone_clipboard" formatted="false">"No text on phone clipboard."</string>
+    <string name="ui_nothing_playing" formatted="false">"Nothing playing"</string>
+    <string name="ui_notification_access" formatted="false">"Notification access"</string>
+    <string name="ui_notification_details" formatted="false">"Notification details"</string>
+    <string name="ui_notification_history" formatted="false">"Notification history ("</string>
+    <string name="ui_notification_history_0" formatted="false">"Notification history (0)"</string>
+    <string name="ui_notification_sync" formatted="false">"Notification sync"</string>
+    <string name="ui_notifications" formatted="false">"Notifications"</string>
+    <string name="ui_notifications_117" formatted="false">"Notifications · "</string>
+    <string name="ui_ok" formatted="false">"OK"</string>
+    <string name="ui_open_agabridge_on_your_computer_and_select_it_here" formatted="false">"Open AgaBridge on your computer and select it here."</string>
+    <string name="ui_open_agabridge_on_your_computer_for_automatic_disc" formatted="false">"Open AgaBridge on your computer for automatic discovery or use QR / code."</string>
+    <string name="ui_open_editor" formatted="false">"Open editor"</string>
+    <string name="ui_open_plugin" formatted="false">"Open plugin"</string>
+    <string name="ui_orange" formatted="false">"Orange"</string>
+    <string name="ui_pair" formatted="false">"Pair"</string>
+    <string name="ui_pair_and_connect" formatted="false">"Pair and connect"</string>
+    <string name="ui_pair_bluetooth_first_then_connect_with_the_6_digit" formatted="false">"Pair Bluetooth first, then connect with the 6-digit code."</string>
+    <string name="ui_paired" formatted="false">"Paired"</string>
+    <string name="ui_paired_connecting" formatted="false">"Paired, connecting..."</string>
+    <string name="ui_pairing_canceled" formatted="false">"Pairing canceled."</string>
+    <string name="ui_pairing_code" formatted="false">"Pairing code"</string>
+    <string name="ui_pairing_code_e_g_482_910" formatted="false">"Pairing code (e.g. 482-910)"</string>
+    <string name="ui_pairing_code_must_be_6_digits" formatted="false">"Pairing code must be 6 digits ("</string>
+    <string name="ui_pairing_code_or_session_rejected" formatted="false">"Pairing code or session rejected."</string>
+    <string name="ui_paused" formatted="false">"Paused"</string>
+    <string name="ui_phone" formatted="false">"Phone"</string>
+    <string name="ui_phone_and_computer" formatted="false">"Phone and computer"</string>
+    <string name="ui_phone_clipboard_is_empty" formatted="false">"Phone clipboard is empty."</string>
+    <string name="ui_phone_clipboard_is_empty_2" formatted="false">"Phone clipboard is empty."</string>
+    <string name="ui_pill_rectangle" formatted="false">"Pill / rectangle"</string>
+    <string name="ui_play_or_pause" formatted="false">"Play or pause"</string>
+    <string name="ui_playing" formatted="false">"● Playing"</string>
+    <string name="ui_playing_media" formatted="false">"Playing media"</string>
+    <string name="ui_plugin_active_forwarding_notifications_and_media" formatted="false">"Plugin active — forwarding notifications and media."</string>
+    <string name="ui_plugin_active_touch_scrolling_and_back_navigation" formatted="false">"Plugin active — touch, scrolling and back navigation enabled."</string>
+    <string name="ui_plugin_installed_allow_notification_and_media_acce" formatted="false">"Plugin installed. Allow notification and media access in the plugin."</string>
+    <string name="ui_plugin_installed_enable_touch_control_in_the_plugi" formatted="false">"Plugin installed. Enable touch control in the plugin."</string>
+    <string name="ui_plugin_missing" formatted="false">"Plugin missing"</string>
+    <string name="ui_preparing_desktop_connection" formatted="false">"Preparing desktop connection..."</string>
+    <string name="ui_preset" formatted="false">" (Preset)"</string>
+    <string name="ui_previous" formatted="false">"Previous"</string>
+    <string name="ui_properties" formatted="false">"Properties"</string>
+    <string name="ui_purple" formatted="false">"Purple"</string>
+    <string name="ui_r3_press" formatted="false">"R3 press"</string>
+    <string name="ui_ready_h_264_aes_256_encrypted" formatted="false">"Ready · H.264 AES-256 encrypted"</string>
+    <string name="ui_received_files" formatted="false">"Received files"</string>
+    <string name="ui_receiving" formatted="false">"Receiving %"</string>
+    <string name="ui_receiving_121" formatted="false">"Receiving: "</string>
+    <string name="ui_recent_desktop_notifications" formatted="false">"Recent desktop notifications"</string>
+    <string name="ui_reconnect" formatted="false">"Reconnect"</string>
+    <string name="ui_red_circle" formatted="false">"Red circle"</string>
+    <string name="ui_remote_mouse" formatted="false">"Remote mouse"</string>
+    <string name="ui_remote_mouse_393" formatted="false">"Remote mouse"</string>
+    <string name="ui_remote_mouse_active" formatted="false">"Remote mouse active"</string>
+    <string name="ui_remove" formatted="false">"Remove"</string>
+    <string name="ui_rename_layout" formatted="false">"Rename layout"</string>
+    <string name="ui_rename_your_layout" formatted="false">"Rename your layout."</string>
+    <string name="ui_reset_size_now_2fx_1_0x" formatted="false">"Reset size (now: %.2fx → 1.0x)"</string>
+    <string name="ui_resolution_dx_d_end_to_end_aes_256_gcm_encryption" formatted="false">"Resolution: %dx%d · End-to-end AES-256-GCM encryption active."</string>
+    <string name="ui_retrying" formatted="false">") — retrying..."</string>
+    <string name="ui_right_click" formatted="false">"Right click"</string>
+    <string name="ui_right_stick" formatted="false">"Right stick"</string>
+    <string name="ui_right_stick_r" formatted="false">"Right stick (R)"</string>
+    <string name="ui_right_trigger" formatted="false">"Right trigger"</string>
+    <string name="ui_right_trigger_rt" formatted="false">"Right trigger (RT)"</string>
+    <string name="ui_rt_trigger" formatted="false">"RT trigger"</string>
+    <string name="ui_save" formatted="false">"Save"</string>
+    <string name="ui_save_shortcut" formatted="false">"Save shortcut"</string>
+    <string name="ui_saved" formatted="false">"Saved"</string>
+    <string name="ui_saved_on_desktop" formatted="false">" saved on desktop."</string>
+    <string name="ui_saved_shortcuts" formatted="false">"Saved shortcuts"</string>
+    <string name="ui_saved_to_downloads" formatted="false">"Saved to Downloads: "</string>
+    <string name="ui_scan" formatted="false">"Scan"</string>
+    <string name="ui_scan_a_qr_code_use_bluetooth_or_enter_an_ip_addres" formatted="false">"Scan a QR code, use Bluetooth or enter an IP address and code."</string>
+    <string name="ui_scan_complete" formatted="false">"Scan complete ("</string>
+    <string name="ui_scan_complete_237" formatted="false">"Scan complete."</string>
+    <string name="ui_scan_nearby" formatted="false">"Scan nearby"</string>
+    <string name="ui_scan_qr_code" formatted="false">"Scan QR code"</string>
+    <string name="ui_scan_the_qr_code_in_agabridge_on_your_computer" formatted="false">"Scan the QR code in AgaBridge on your computer"</string>
+    <string name="ui_scanning" formatted="false">"Scanning..."</string>
+    <string name="ui_scanning_nearby_bluetooth_devices" formatted="false">"Scanning nearby Bluetooth devices..."</string>
+    <string name="ui_scanning_nearby_devices" formatted="false">"Scanning nearby devices..."</string>
+    <string name="ui_screen" formatted="false">"Screen"</string>
+    <string name="ui_screen_mirroring" formatted="false">"Screen mirroring"</string>
+    <string name="ui_screen_mirroring_392" formatted="false">"Screen mirroring"</string>
+    <string name="ui_screen_mirroring_request" formatted="false">"Screen mirroring request"</string>
+    <string name="ui_screen_mirroring_unavailable_on_this_device" formatted="false">"Screen mirroring unavailable on this device."</string>
+    <string name="ui_screen_sharing" formatted="false">"Screen sharing"</string>
+    <string name="ui_screen_sharing_permission_denied" formatted="false">"Screen sharing permission denied."</string>
+    <string name="ui_screen_sharing_stopped_by_the_system" formatted="false">"Screen sharing stopped by the system."</string>
+    <string name="ui_screen_stream_interrupted" formatted="false">"Screen stream interrupted: "</string>
+    <string name="ui_searching_for_desktop" formatted="false">"Searching for desktop..."</string>
+    <string name="ui_select" formatted="false">"Select"</string>
+    <string name="ui_select_an_item_to_edit_first" formatted="false">"Select an item to edit first."</string>
+    <string name="ui_select_item" formatted="false">"Select item"</string>
+    <string name="ui_selected" formatted="false">" selected."</string>
+    <string name="ui_selected_key" formatted="false">"Selected key: "</string>
+    <string name="ui_send" formatted="false">"Send"</string>
+    <string name="ui_send_and_receive_files" formatted="false">"Send and receive files"</string>
+    <string name="ui_send_clipboard" formatted="false">"Send clipboard"</string>
+    <string name="ui_send_clipboard_345" formatted="false">"Send clipboard"</string>
+    <string name="ui_send_phone_notifications_to_computer" formatted="false">"Send phone notifications to computer"</string>
+    <string name="ui_send_to_computer" formatted="false">"Send to computer"</string>
+    <string name="ui_sending" formatted="false">"Sending %"</string>
+    <string name="ui_sending_122" formatted="false">"Sending: "</string>
+    <string name="ui_sent_to_desktop" formatted="false">"Sent to desktop."</string>
+    <string name="ui_session_saved_leave_blank_to_reuse_it_or_enter_a_n" formatted="false">"Session saved. Leave blank to reuse it or enter a new 6-digit code."</string>
+    <string name="ui_settings" formatted="false">"Settings"</string>
+    <string name="ui_shape" formatted="false">"Shape"</string>
+    <string name="ui_sharing_your_encrypted_screen_with_your_computer" formatted="false">"Sharing your encrypted screen with your computer"</string>
+    <string name="ui_shortcut_name" formatted="false">"Shortcut name"</string>
+    <string name="ui_shortcut_saved" formatted="false">"Shortcut saved: "</string>
+    <string name="ui_shortcuts" formatted="false">"Shortcuts"</string>
+    <string name="ui_show_desktop_alerts" formatted="false">"Show desktop alerts"</string>
+    <string name="ui_show_network_latency_ms" formatted="false">"Show network latency (ms)"</string>
+    <string name="ui_show_other_paired_devices" formatted="false">"Show other paired devices (+"</string>
+    <string name="ui_shown_while_sharing_your_encrypted_phone_screen" formatted="false">"Shown while sharing your encrypted phone screen."</string>
+    <string name="ui_shows_synced_notifications_from_your_computer" formatted="false">"Shows synced notifications from your computer."</string>
+    <string name="ui_size_will_reset_to_1_00x_when_saved" formatted="false">"Size will reset to 1.00x when saved"</string>
+    <string name="ui_speed_1_0x" formatted="false">"Speed: 1.0x"</string>
+    <string name="ui_speed_1fx" formatted="false">"Speed: %.1fx"</string>
+    <string name="ui_standard_xbox" formatted="false">"Standard Xbox"</string>
+    <string name="ui_start" formatted="false">"Start"</string>
+    <string name="ui_start_mirroring" formatted="false">"Start mirroring"</string>
+    <string name="ui_sticks_d_pad_and_camera" formatted="false">"Sticks, D-pad and camera"</string>
+    <string name="ui_stop" formatted="false">"Stop"</string>
+    <string name="ui_stop_mirroring" formatted="false">"Stop mirroring"</string>
+    <string name="ui_tap_a_control_to_add_it_then_position_it_on_the_ca" formatted="false">"Tap a control to add it, then position it on the canvas."</string>
+    <string name="ui_tap_or_drag_an_item_or_choose_add" formatted="false">"Tap or drag an item, or choose + Add"</string>
+    <string name="ui_template" formatted="false">"Template"</string>
+    <string name="ui_text_ready_send_it_once_connected" formatted="false">"Text ready. Send it once connected."</string>
+    <string name="ui_this_file_source_is_blocked_for_security" formatted="false">"This file source is blocked for security."</string>
+    <string name="ui_this_phone" formatted="false">"This phone"</string>
+    <string name="ui_too_many_simultaneous_transfers" formatted="false">"Too many simultaneous transfers."</string>
+    <string name="ui_top_left" formatted="false">"Top left"</string>
+    <string name="ui_top_right" formatted="false">"Top right"</string>
+    <string name="ui_touch_look" formatted="false">"Touch look"</string>
+    <string name="ui_trying_wi_fi" formatted="false">" — trying Wi-Fi..."</string>
+    <string name="ui_turn_on_bluetooth" formatted="false">"Turn on Bluetooth."</string>
+    <string name="ui_type_or_paste_text" formatted="false">"Type or paste text…"</string>
+    <string name="ui_unexpected_file_size" formatted="false">"Unexpected file size."</string>
+    <string name="ui_unknown_device" formatted="false">"Unknown device"</string>
+    <string name="ui_use_saved_session" formatted="false">"Use saved session"</string>
+    <string name="ui_use_the_new_6_digit_pairing_code" formatted="false">"Use the new 6-digit pairing code."</string>
+    <string name="ui_view_all" formatted="false">"View all"</string>
+    <string name="ui_waiting_for_desktop" formatted="false">"Waiting for desktop"</string>
+    <string name="ui_waiting_for_desktop_128" formatted="false">"Waiting for desktop"</string>
+    <string name="ui_waiting_for_desktop_permission" formatted="false">"Waiting for desktop permission"</string>
+    <string name="ui_waiting_for_pairing_approval" formatted="false">"Waiting for pairing approval..."</string>
+    <string name="ui_waiting_for_permission" formatted="false">"Waiting for permission"</string>
+    <string name="ui_waiting_for_screen_sharing_permission" formatted="false">"Waiting for screen sharing permission..."</string>
+    <string name="ui_wants_to_view_your_screen_tap_to_approve" formatted="false">" wants to view your screen. Tap to approve."</string>
+    <string name="ui_was_not_confirmed_saved" formatted="false">" was not confirmed saved."</string>
+    <string name="ui_when_off_desktop_notifications_only_appear_in_agab" formatted="false">"When off, desktop notifications only appear in AgaBridge."</string>
+    <string name="ui_when_off_media_sync_stays_active_but_phone_notific" formatted="false">"When off, media sync stays active, but phone notifications stay on your phone."</string>
+    <string name="ui_wi_fi_only_video_uses_hardware_h_264_encoding_and" formatted="false">"Wi-Fi only. Video uses hardware H.264 encoding and end-to-end AES-256-GCM encryption."</string>
+    <string name="ui_x_button" formatted="false">"X button"</string>
+    <string name="ui_y_button" formatted="false">"Y button"</string>
+    <string name="ui_layout_saved">%1$s saved.</string>
+</resources>

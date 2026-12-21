@@ -1,0 +1,63 @@
+<resources>
+    <attr name="karoLight" format="color" />
+    <style name="KaroViolet">
+        <item name="colorPrimary">#B59AFF</item>
+        <item name="karoLight">#DBC6FF</item>
+    </style>
+    <style name="KaroMint">
+        <item name="colorPrimary">#77DEBD</item>
+        <item name="karoLight">#BEEFDA</item>
+    </style>
+    <style name="KaroBlue">
+        <item name="colorPrimary">#80BAFF</item>
+        <item name="karoLight">#B5DDFF</item>
+    </style>
+    <color name="karo_accent">#FFAB77</color>
+    <color name="karo_ink">#291A11</color>
+    <color name="karo_shell">#151412</color>
+    <style name="KaroRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="KaroTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/bg_karo</item>
+        <item name="android:stateListAnimator">@animator/karo_press</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+    <style name="KaroArt">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="KaroLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="KaroShortcut" parent="KaroTile">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+</resources>

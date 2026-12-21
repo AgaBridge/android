@@ -1,5 +1,8 @@
 package com.agamen.agabridge.ui;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -20,6 +23,7 @@ import androidx.annotation.Nullable;
  * Nokta izgarali, dokunma halkali ve coklu dokunus destekli koyu touchpad yuzeyi.
  */
 public class TouchpadView extends View {
+    private final int themeAccent = KaroTheme.accent(getContext());
     public interface Listener {
         void onMove(int dx, int dy);
 
@@ -103,8 +107,8 @@ public class TouchpadView extends View {
             }
             rightClickFired = true;
             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            triggerRipple(touchX, touchY, 0xFFF59E0B);
-            showTransientLabel("Sağ Tık");
+            triggerRipple(touchX, touchY, 0xFFFFB47C);
+            showTransientLabel(uiText(R.string.ui_right_click));
             if (listener != null) {
                 listener.onClick("RIGHT");
             }
@@ -154,11 +158,11 @@ public class TouchpadView extends View {
         this.dotRadius = 1.35f * density;
 
         bgPaint.setStyle(Paint.Style.FILL);
-        bgPaint.setColor(0xFF0D0D0F);
+        bgPaint.setColor(0xFF151412);
 
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(1.2f * density);
-        borderPaint.setColor(0xFF2C2C32);
+        borderPaint.setColor(0xFF48413A);
 
         dotPaint.setStyle(Paint.Style.FILL);
         dotPaint.setColor(0x22FFFFFF);
@@ -169,19 +173,19 @@ public class TouchpadView extends View {
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
         arcPaint.setStrokeWidth(3f * density);
-        arcPaint.setColor(0xFF3B82F6);
+        arcPaint.setColor(themeAccent);
 
         ripplePaint.setStyle(Paint.Style.STROKE);
         ripplePaint.setStrokeWidth(2.4f * density);
 
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(13f * density);
-        textPaint.setColor(0xFF71717A);
+        textPaint.setColor(0xFFB1A79F);
 
         badgeTextPaint.setTextAlign(Paint.Align.CENTER);
         badgeTextPaint.setTextSize(12f * density);
         badgeTextPaint.setFakeBoldText(true);
-        badgeTextPaint.setColor(0xFFE4E4E7);
+        badgeTextPaint.setColor(0xFFFFF9F3);
     }
 
     public void setListener(@Nullable Listener listener) {
@@ -235,7 +239,7 @@ public class TouchpadView extends View {
 
                 if ((downTimeMs - lastTapUpTimeMs) <= DOUBLE_TAP_DRAG_WINDOW_MS) {
                     dragHolding = true;
-                    showTransientLabel("Sürükleniyor");
+                    showTransientLabel(uiText(R.string.ui_dragging));
                     if (listener != null) {
                         listener.onButtonDown("LEFT");
                     }
@@ -339,7 +343,7 @@ public class TouchpadView extends View {
                     dragHolding = false;
                 } else if (!movedBeyondSlop && !rightClickFired && !hadTwoFingers) {
                     lastTapUpTimeMs = SystemClock.uptimeMillis();
-                    triggerRipple(touchX, touchY, 0xFF3B82F6);
+                    triggerRipple(touchX, touchY, themeAccent);
                     if (listener != null) {
                         listener.onClick("LEFT");
                     }
@@ -440,7 +444,7 @@ public class TouchpadView extends View {
         surfaceRect.set(inset, inset, w - inset, h - inset);
         canvas.drawRoundRect(surfaceRect, cornerRadius, cornerRadius, bgPaint);
 
-        borderPaint.setColor(interactive && fingerDown ? 0x663B82F6 : 0xFF2C2C32);
+        borderPaint.setColor(interactive && fingerDown ? ((themeAccent & 0x00FFFFFF) | 0x66000000) : 0xFF48413A);
         canvas.drawRoundRect(surfaceRect, cornerRadius, cornerRadius, borderPaint);
 
         dotPaint.setColor(interactive ? 0x24FFFFFF : 0x10FFFFFF);
@@ -455,13 +459,13 @@ public class TouchpadView extends View {
         float density = getResources().getDisplayMetrics().density;
 
         if (!interactive) {
-            canvas.drawText("Masaüstünden Uzak Fare iznini açın", w * 0.5f, h * 0.5f, textPaint);
+            canvas.drawText(uiText(R.string.ui_enable_remote_mouse_on_your_computer), w * 0.5f, h * 0.5f, textPaint);
             return;
         }
 
         if (fingerDown) {
             float glowRadius = 56f * density;
-            int glowColor = rightClickFired ? 0x44F59E0B : (dragHolding ? 0x4422C55E : 0x403B82F6);
+            int glowColor = rightClickFired ? 0x44FFB47C : (dragHolding ? 0x4422C55E : ((themeAccent & 0x00FFFFFF) | 0x40000000));
             glowPaint.setShader(new RadialGradient(
                     touchX, touchY, glowRadius,
                     new int[]{glowColor, 0x00000000},
@@ -471,7 +475,7 @@ public class TouchpadView extends View {
             canvas.drawCircle(touchX, touchY, glowRadius, glowPaint);
 
             float ringRadius = (twoFingerMode ? 28f : 22f) * density;
-            ringPaint.setColor(rightClickFired ? 0xFFF59E0B : (dragHolding ? 0xFF22C55E : 0xAA3B82F6));
+            ringPaint.setColor(rightClickFired ? 0xFFFFB47C : (dragHolding ? 0xFF22C55E : ((themeAccent & 0x00FFFFFF) | 0xAA000000)));
             canvas.drawCircle(touchX, touchY, ringRadius, ringPaint);
 
             if (!movedBeyondSlop && !twoFingerMode && !rightClickFired && !dragHolding) {

@@ -24,6 +24,10 @@ val hasReleaseKeystore = !releaseStorePath.isNullOrBlank()
     && !releaseKeyPass.isNullOrBlank()
 
 android {
+    sourceSets.getByName("main") {
+        java.directories.add("../brand/java")
+        res.directories.add("../brand/res")
+    }
     namespace = "com.agamen.agabridge"
     compileSdk {
         version = release(36) {
@@ -35,8 +39,8 @@ android {
         applicationId = "com.agamen.agabridge"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

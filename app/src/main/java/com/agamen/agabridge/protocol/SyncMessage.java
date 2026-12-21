@@ -1,5 +1,8 @@
 package com.agamen.agabridge.protocol;
 
+import static com.agamen.brand.Language.uiText;
+import com.agamen.agabridge.R;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.UUID;
@@ -17,12 +20,14 @@ public final class SyncMessage {
         FILE_START,
         FILE_CHUNK,
         FILE_END,
+        FILE_RESULT,
         MOUSE_EVENT,
         MOUSE_STATE,
         KEY_EVENT,
         GAMEPAD_EVENT,
         GAMEPAD_STATE,
         NOTIFICATION,
+        BATTERY_STATE,
         MEDIA_STATE,
         MEDIA_COMMAND,
         SCREEN_CONTROL,
@@ -94,14 +99,14 @@ public final class SyncMessage {
             obj.put("payload", payload);
             obj.put("timestampEpochMs", timestampEpochMs);
         } catch (JSONException e) {
-            throw new IllegalStateException("JSON olusturulamadi", e);
+            throw new IllegalStateException(uiText(R.string.message_cannot_create_json), e);
         }
         return obj.toString();
     }
 
     public static SyncMessage fromJson(String raw) {
         if (raw == null || raw.trim().isEmpty()) {
-            throw new IllegalArgumentException("Bos JSON mesaji.");
+            throw new IllegalArgumentException(uiText(R.string.message_empty_json_message));
         }
         try {
             JSONObject obj = new JSONObject(raw);
@@ -113,7 +118,7 @@ public final class SyncMessage {
             long ts = obj.optLong("timestampEpochMs", 0L);
             return new SyncMessage(type, id, sender, token, payload, ts);
         } catch (JSONException | IllegalArgumentException e) {
-            throw new IllegalArgumentException("Gecersiz SyncMessage JSON: " + e.getMessage(), e);
+            throw new IllegalArgumentException(uiText(R.string.message_invalid_syncmessage_json) + e.getMessage(), e);
         }
     }
 }

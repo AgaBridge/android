@@ -1,6 +1,10 @@
 package com.agamen.agabridge.plugin;
 
+import static com.agamen.brand.Language.uiText;
+
 import android.Manifest;
+import android.graphics.drawable.Drawable;
+import com.agamen.brand.LauncherIcons;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -24,6 +28,11 @@ import com.google.android.material.button.MaterialButton;
  * Erisilebilirlik, Bildirim/Medya erisimi ve Arama izinlerini tek ekranda yonetir.
  */
 public class PluginMainActivity extends AppCompatActivity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.agamen.brand.Language.wrap(base));
+    }
+
+    private static final int[] ICONS = {R.drawable.brand_peach, R.drawable.brand_violet, R.drawable.brand_mint, R.drawable.brand_blue};
     private TextView tvMainAppStatus;
     private MaterialButton btnOpenMainApp;
     private TextView tvPluginTouchStatus;
@@ -44,6 +53,8 @@ public class PluginMainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_plugin_main);
+        com.agamen.brand.Language.bind(this, findViewById(R.id.languagePicker),
+                R.id.languageTurkish, R.id.languageEnglish, () -> {});
 
         View root = findViewById(R.id.pluginMainContainer);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
@@ -67,14 +78,14 @@ public class PluginMainActivity extends AppCompatActivity {
             try {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             } catch (Exception ex) {
-                Toast.makeText(this, "Erişilebilirlik ayarları açılamadı.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, uiText(R.string.ui_cannot_open_accessibility_settings), Toast.LENGTH_SHORT).show();
             }
         });
         btnPluginNotifSettings.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             } catch (Exception ex) {
-                Toast.makeText(this, "Bildirim erişimi ayarları açılamadı.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, uiText(R.string.ui_cannot_open_notification_settings), Toast.LENGTH_SHORT).show();
             }
         });
         btnPluginCallPerm.setOnClickListener(v -> callPermissionsLauncher.launch(new String[]{
@@ -100,7 +111,7 @@ public class PluginMainActivity extends AppCompatActivity {
         if (launch != null) {
             startActivity(launch);
         } else {
-            Toast.makeText(this, "Önce AgaBridge ana uygulamasını kurun.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, uiText(R.string.ui_install_agabridge_first), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -113,40 +124,52 @@ public class PluginMainActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        int selected = LauncherIcons.mainSelection(this);
+        LauncherIcons.select(this, selected);
+        LauncherIcons.updateTask(this, ICONS[selected]);
+        Drawable mark = getDrawable(ICONS[selected]);
+        mark.setBounds(0, 0, dp(36), dp(36));
+        TextView title = findViewById(R.id.pluginTitle);
+        title.setCompoundDrawablesRelative(mark, null, null, null);
+    }
+
     private void refreshStatuses() {
         boolean mainInstalled = isMainAppInstalled();
         tvMainAppStatus.setText(mainInstalled
-                ? "Kurulu — izinler açıldığında otomatik bağlanır."
-                : "AgaBridge ana uygulaması bulunamadı. Önce ana APK'yı kurun.");
+                ? uiText(R.string.ui_installed_connects_automatically_when_permissions)
+                : uiText(R.string.ui_agabridge_not_found_install_the_main_app_first));
         tvMainAppStatus.setTextColor(ContextCompat.getColor(
                 this, mainInstalled ? R.color.status_green : R.color.status_amber));
         btnOpenMainApp.setEnabled(mainInstalled);
 
         boolean touchOk = PluginAccessibilityService.isServiceEnabled();
         tvPluginTouchStatus.setText(touchOk
-                ? "Açık — bilgisayardan ekrana dokunma ve gezinme aktif."
-                : "Kapalı — 'AgaBridge Uzaktan Dokunma' servisini açın.");
+                ? uiText(R.string.ui_on_touch_and_navigation_enabled)
+                : uiText(R.string.ui_off_enable_agabridge_remote_touch));
         tvPluginTouchStatus.setTextColor(ContextCompat.getColor(
                 this, touchOk ? R.color.status_green : R.color.text_secondary));
-        btnPluginTouchSettings.setText(touchOk ? "Ayarlar" : "İzni Aç");
+        btnPluginTouchSettings.setText(touchOk ? uiText(R.string.ui_settings) : uiText(R.string.ui_allow_access));
 
         boolean notifOk = NotificationManagerCompat.getEnabledListenerPackages(this).contains(getPackageName());
         tvPluginNotifStatus.setText(notifOk
-                ? "Açık — uygulama bildirimleri ve telefon medyası aktarılıyor."
-                : "Kapalı — 'AgaBridge Bildirim ve Medya Eklentisi'ne izin verin.");
+                ? uiText(R.string.ui_on_forwarding_notifications_and_media)
+                : uiText(R.string.ui_off_allow_agabridge_notifications_and_media));
         tvPluginNotifStatus.setTextColor(ContextCompat.getColor(
                 this, notifOk ? R.color.status_green : R.color.text_secondary));
-        btnPluginNotifSettings.setText(notifOk ? "Ayarlar" : "İzni Aç");
+        btnPluginNotifSettings.setText(notifOk ? uiText(R.string.ui_settings) : uiText(R.string.ui_allow_access));
 
         boolean callsOk = PluginBridgeService.hasCallPermissions(this);
         boolean contactsOk = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
                 == PackageManager.PERMISSION_GRANTED;
         tvPluginCallStatus.setText(callsOk
-                ? (contactsOk ? "Açık — aramalar rehber ismiyle aktarılıyor." : "Açık — aramalar numarayla aktarılıyor.")
-                : "Kapalı — gelen ve cevapsız aramaları bilgisayarda görmek için izin verin.");
+                ? (contactsOk ? uiText(R.string.ui_on_forwarding_calls_with_contact_names) : uiText(R.string.ui_on_forwarding_calls_with_numbers))
+                : uiText(R.string.ui_off_allow_access_to_show_incoming_and_missed_calls));
         tvPluginCallStatus.setTextColor(ContextCompat.getColor(
                 this, callsOk ? R.color.status_green : R.color.text_secondary));
-        btnPluginCallPerm.setText(callsOk && contactsOk ? "Verildi" : "İzin Ver");
+        btnPluginCallPerm.setText(callsOk && contactsOk ? uiText(R.string.ui_granted) : uiText(R.string.ui_allow));
     }
 
     private int dp(int value) {

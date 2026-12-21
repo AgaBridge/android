@@ -1,0 +1,11 @@
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/languagePicker"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:layout_marginBottom="12dp">
+    <RadioButton android:id="@+id/languageTurkish"
+        android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+        android:text="Türkçe" android:textColor="@color/text_primary" />
+    <RadioButton android:id="@+id/languageEnglish"
+        android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+        android:text="English" android:textColor="@color/text_primary" />
+</RadioGroup>
